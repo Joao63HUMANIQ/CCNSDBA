@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banco Alimentar Caxias · dashboard de beneficiários</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f6f4; --surface:#ffffff; --border:#e3e3df; --grid:#ececea; --axis:#c2c2c2;
+  --text:#191919; --text2:#666666; --text3:#8a8a8a; --accent:#1b64be;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  --gray:#b9b9b4;
+  --st-entregue:#257de0; --st-semsaco:#00b894; --st-faltou:#f47230; --st-semreg:#d9d9d4;
+  --good:#0aac23; --warning:#fbb315; --critical:#dc3c3d;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:20px 28px 8px}
+h1{font-size:20px;margin:0 0 2px;font-weight:650}
+.sub{color:var(--text2);font-size:12.5px}
+main{padding:0 28px 40px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-top:14px;min-width:0}
+.chead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:2px}
+.ctitle{font-size:15px;font-weight:620;margin:0}
+.csub{font-size:12px;color:var(--text2);margin-top:2px}
+.tools{display:flex;gap:5px;align-items:center;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.tbtn{font:inherit;font-size:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--text);white-space:nowrap}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.tbtn.on{border-color:var(--accent);background:#eaf2fc;color:#0e3d7e}
+.tbtn:disabled{opacity:.35;cursor:default}
+.filters{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--border)}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dd{position:relative}
+.dd>button{font:inherit;font-size:12.5px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 11px;cursor:pointer;color:var(--text)}
+.dd>button.on{border-color:var(--accent);background:#eaf2fc;color:#0e3d7e}
+.dd .menu{display:none;position:absolute;top:calc(100% + 4px);left:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.12);padding:8px;min-width:230px;max-height:340px;overflow:auto;z-index:30}
+.dd.open .menu{display:block}
+.menu label{display:flex;gap:7px;align-items:center;padding:3px 4px;font-size:12.5px;cursor:pointer;border-radius:4px}
+.menu label:hover{background:#f3f3f0}
+.menu .acts{display:flex;gap:8px;margin-bottom:6px;font-size:12px}
+.menu .acts a{color:var(--accent);cursor:pointer}
+.menu .n{margin-left:auto;color:var(--text3);font-variant-numeric:tabular-nums}
+select{font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid var(--border);border-radius:6px;background:var(--surface);max-width:250px}
+select.type{font-weight:600}
+.reset{font:inherit;font-size:12.5px;border:none;background:none;color:var(--accent);cursor:pointer}
+.lbl{font-size:12px;color:var(--text2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.kpi .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi .k{font-size:12px;color:var(--text2)}
+.kpi .d{font-size:11.5px;color:var(--text3);margin-top:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.grid2 .wide{grid-column:1/-1}
+@media(max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}
+.ctrl label{font-size:12px;color:var(--text2);display:flex;gap:5px;align-items:center}
+.ctrl label[hidden]{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin:2px 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend .grad{display:inline-block;width:120px;height:10px;border-radius:3px;vertical-align:-1px;margin:0 6px;background:linear-gradient(90deg,#cce3fd,#84b9f3,#338ced,#1b64be,#0e3d7e)}
+.legend b{font-weight:600;color:var(--text);margin-right:4px}
+svg text{font-family:inherit}
+.tablink{font-size:12px;color:var(--accent);cursor:pointer;background:none;border:none;padding:0;margin-top:6px}
+.subtbl{margin-top:8px;border-top:1px solid var(--grid);padding-top:8px}
+.addrow{margin-top:14px;display:flex;gap:10px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--text2);position:sticky;top:0;background:var(--surface);user-select:none;z-index:1}
+th.s{cursor:pointer}
+th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left}
+tr.tot td{font-weight:650;border-top:1px solid var(--text3)}
+.scroll{overflow:auto;max-height:560px}
+.cell{display:inline-block;width:20px;height:16px;border-radius:3px;vertical-align:middle}
+.flag{display:inline-block;width:12px;text-align:center;margin-right:4px;font-size:10px}
+.f-good{color:var(--good)} .f-warn{color:#c98a00} .f-crit{color:var(--critical)}
+.tip{position:fixed;pointer-events:none;background:#191919;color:#fff;font-size:12px;padding:7px 9px;border-radius:6px;z-index:50;display:none;max-width:300px;line-height:1.4}
+.note{font-size:12px;color:var(--text2);margin-top:8px}
+.warnnote[hidden]{display:none}
+.warnnote{font-size:12px;color:#8a5a00;background:#fff6e0;border-radius:6px;padding:4px 8px;margin:4px 0 6px;display:inline-block}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#f0f0ec;color:var(--text2);font-weight:400}
+input[type=search]{font:inherit;font-size:12.5px;padding:3px 8px;border:1px solid var(--border);border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Banco Alimentar · Mercearia Social do CCP Caxias</h1>
+  <div class="sub" id="meta"></div>
+</header>
+<main>
+  <div class="filters"><div class="frow" id="filterRow"></div></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2" id="panels"></div>
+  <div class="addrow"><button class="tbtn" id="addPanel">+ Novo painel</button><button class="tbtn" id="resetPanels">Repor todos os painéis por defeito</button></div>
+
+  <div class="card" id="sumCard">
+    <div class="chead"><div><div class="eyebrow">Tabela resumo</div><h2 class="ctitle" data-title></h2><div class="csub" data-sub></div></div>
+      <div class="tools"><button class="tbtn" data-act="xlsx">Excel</button></div></div>
+    <div class="ctrl"><label>Linhas <select id="sumDim"></select></label><label>Colunas <select id="sumCol"></select></label></div>
+    <div class="legend flegend"></div>
+    <div class="scroll tbl"></div>
+  </div>
+
+  <div class="card" id="detCard">
+    <div class="chead"><div><div class="eyebrow">Detalhe por agregado <span class="badge" id="detN"></span></div><h2 class="ctitle" data-title></h2><div class="csub" data-sub></div></div>
+      <div class="tools"><button class="tbtn" data-act="xlsx">Excel</button></div></div>
+    <div class="ctrl">
+      <input type="search" id="detSearch" placeholder="Procurar código AG-…">
+    </div>
+    <div class="legend flegend"></div>
+    <div class="scroll tbl"></div>
+    <div class="note">Os agregados aparecem por código. A correspondência com nomes está só no separador Identificacao do ficheiro BA_base_dados.xlsx.</div>
+  </div>
+
+  <div class="card note" id="defs"></div>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA = {"agregados": [{"id": "AG-001", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": 67, "faixa_etaria": "65-74", "estado_civil": "Sem informação", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-002", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 88, "faixa_etaria": "85+", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-003", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 58, "faixa_etaria": "55-64", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-004", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Sem informação", "idade": 76, "faixa_etaria": "75-84", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-005", "estado": "Inativo", "motivo_inativo": "Falta de atualização de documentos", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": 76, "faixa_etaria": "75-84", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Falta de atualização de documentos", "marcacao_cor": "Vermelho: sem legenda", "m": ["Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-006", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Dificuldade em atualizar", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-007", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 60, "faixa_etaria": "55-64", "estado_civil": "Divorciado/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Insuficiência económica + endividamento", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-008", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 56, "faixa_etaria": "55-64", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-009", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Dificuldade em atualizar", "marcacao_cor": "Rosa: na plataforma, não na lista", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-010", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": 65, "faixa_etaria": "65-74", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-011", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 90, "faixa_etaria": "85+", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-012", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-013", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 66, "faixa_etaria": "65-74", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-014", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-015", "estado": "Inativo", "motivo_inativo": "Falta de atualização de documentos", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Falta de atualização de documentos", "marcacao_cor": "Vermelho: sem legenda", "m": ["Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-016", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 87, "faixa_etaria": "85+", "estado_civil": "Viúvo/a", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Insuficiência económica", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-017", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Insuficiência económica", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-018", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Feminino", "idade": 58, "faixa_etaria": "55-64", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-019", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 73, "faixa_etaria": "65-74", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-020", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": 73, "faixa_etaria": "65-74", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Insuficiência económica", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-021", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Dificuldade em atualizar", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-022", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 57, "faixa_etaria": "55-64", "estado_civil": "Casado/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Insuficiência económica + despesas de saúde", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-023", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Rosa: na plataforma, não na lista", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-024", "estado": "Inativo", "motivo_inativo": "Emergência", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Masculino", "idade": 23, "faixa_etaria": "< 30", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a e estudante", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Emergência", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-025", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Masculino", "idade": 76, "faixa_etaria": "75-84", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-026", "estado": "Inativo", "motivo_inativo": "Falecimento", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 62, "faixa_etaria": "55-64", "estado_civil": "Viúvo/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Falecimento", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-027", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-028", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-029", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Feminino", "idade": 66, "faixa_etaria": "65-74", "estado_civil": "Viúvo/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-030", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 71, "faixa_etaria": "65-74", "estado_civil": "Divorciado/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-031", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Masculino", "idade": 50, "faixa_etaria": "45-54", "estado_civil": "Solteiro/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-032", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Masculino", "idade": 58, "faixa_etaria": "55-64", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-033", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-034", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-035", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Rosa: na plataforma, não na lista", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-036", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 2, "sexo_titular": "Sem informação", "idade": 69, "faixa_etaria": "65-74", "estado_civil": "Sem informação", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-037", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": 59, "faixa_etaria": "55-64", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Rosa: na plataforma, não na lista", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-038", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Masculino", "idade": 78, "faixa_etaria": "75-84", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Laveiras", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-039", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": 67, "faixa_etaria": "65-74", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Insuficiência económica", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-040", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-041", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-042", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": 59, "faixa_etaria": "55-64", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-043", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 63, "faixa_etaria": "55-64", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-044", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": 58, "faixa_etaria": "55-64", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-045", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 69, "faixa_etaria": "65-74", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Desemprego", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-046", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Casado/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Sem saco", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-047", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 62, "faixa_etaria": "55-64", "estado_civil": "Casado/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-048", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 69, "faixa_etaria": "65-74", "estado_civil": "Casado/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-049", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 64, "faixa_etaria": "55-64", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Insuficiência económica", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-050", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": 63, "faixa_etaria": "55-64", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-051", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-052", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 59, "faixa_etaria": "55-64", "estado_civil": "Solteiro/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Insuficiência económica + despesas de saúde", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-053", "estado": "Inativo", "motivo_inativo": "Transferência ou mudança de morada", "dimensao": 2, "criancas_12": 1, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 57, "faixa_etaria": "55-64", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Transferência ou mudança de morada", "marcacao_cor": "Vermelho: sem legenda", "m": ["Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-054", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 84, "faixa_etaria": "75-84", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-055", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 75, "faixa_etaria": "75-84", "estado_civil": "Solteiro/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Laveiras", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-056", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-057", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-058", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 61, "faixa_etaria": "55-64", "estado_civil": "Casado/a", "situacao_trabalho": "Desempregado/a e reformado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-059", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-060", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Casado/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-061", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 85, "faixa_etaria": "85+", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-062", "estado": "Inativo", "motivo_inativo": "Transferência ou mudança de morada", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Masculino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Transferência ou mudança de morada", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-063", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Rosa: na plataforma, não na lista", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-064", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Masculino", "idade": 48, "faixa_etaria": "45-54", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou (incompleto)", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-065", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Masculino", "idade": 65, "faixa_etaria": "65-74", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-066", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Masculino", "idade": 68, "faixa_etaria": "65-74", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a e reformado/a", "localidade": "Caxias", "justificacao": "Doença prolongada", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-067", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 72, "faixa_etaria": "65-74", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-068", "estado": "Ativo", "motivo_inativo": "", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-069", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-070", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": 51, "faixa_etaria": "45-54", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-071", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 85, "faixa_etaria": "85+", "estado_civil": "Casado/a", "situacao_trabalho": "Desempregado/a e reformado/a", "localidade": "Laveiras", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-072", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 57, "faixa_etaria": "55-64", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-073", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 59, "faixa_etaria": "55-64", "estado_civil": "Divorciado/a", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Insuficiência económica", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-074", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 2, "sexo_titular": "Feminino", "idade": 74, "faixa_etaria": "65-74", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-075", "estado": "Ativo", "motivo_inativo": "", "dimensao": 3, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 60, "faixa_etaria": "55-64", "estado_civil": "Casado/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Emergência", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-076", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": 54, "faixa_etaria": "45-54", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-077", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 1, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 53, "faixa_etaria": "45-54", "estado_civil": "Casado/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-078", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-079", "estado": "Inativo", "motivo_inativo": "PTDQI", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "PTDQI", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-080", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 1, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 52, "faixa_etaria": "45-54", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Desemprego", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-081", "estado": "Ativo", "motivo_inativo": "", "dimensao": 3, "criancas_12": 1, "menores_18": 1, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 44, "faixa_etaria": "30-44", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-082", "estado": "Inativo", "motivo_inativo": "Transferência ou mudança de morada", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Transferência ou mudança de morada", "marcacao_cor": "Sem cor", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-083", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 1, "menores_18": 1, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 49, "faixa_etaria": "45-54", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-084", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 1, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Casado/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-085", "estado": "Inativo", "motivo_inativo": "Atualizou processo", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": 2, "sexo_titular": "Masculino", "idade": 69, "faixa_etaria": "65-74", "estado_civil": "Casado/a", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-086", "estado": "Inativo", "motivo_inativo": "PTDQI", "dimensao": 3, "criancas_12": 0, "menores_18": 1, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Insuficiência económica + despesas de saúde", "observacao_categoria": "PTDQI", "marcacao_cor": "Sem cor", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-087", "estado": "Ativo", "motivo_inativo": "", "dimensao": 3, "criancas_12": 0, "menores_18": 1, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 58, "faixa_etaria": "55-64", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-088", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Insuficiência económica + despesas de saúde", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-089", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Masculino", "idade": 49, "faixa_etaria": "45-54", "estado_civil": "Casado/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou (incompleto)", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-090", "estado": "Inativo", "motivo_inativo": "Transferência ou mudança de morada", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Transferência ou mudança de morada", "marcacao_cor": "Sem cor", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-091", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 2, "sexo_titular": "Feminino", "idade": 65, "faixa_etaria": "65-74", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-092", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": 1, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-093", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Masculino", "idade": 80, "faixa_etaria": "75-84", "estado_civil": "Casado/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Insuficiência económica + despesas de saúde", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-094", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Insuficiência económica", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-095", "estado": "Inativo", "motivo_inativo": "Transferência ou mudança de morada", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Casado/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Insuficiência económica + despesas de saúde", "observacao_categoria": "Transferência ou mudança de morada", "marcacao_cor": "Vermelho: sem legenda", "m": ["Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-096", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-097", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-098", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-099", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Masculino", "idade": 71, "faixa_etaria": "65-74", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-100", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-101", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-102", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 60, "faixa_etaria": "55-64", "estado_civil": "Casado/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-103", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 73, "faixa_etaria": "65-74", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-104", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 1, "menores_18": null, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 67, "faixa_etaria": "65-74", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-105", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-106", "estado": "Inativo", "motivo_inativo": "Falecimento", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 78, "faixa_etaria": "75-84", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Falecimento", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-107", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 72, "faixa_etaria": "65-74", "estado_civil": "Casado/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-108", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-109", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Masculino", "idade": 69, "faixa_etaria": "65-74", "estado_civil": "Casado/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-110", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 2, "sexo_titular": "Feminino", "idade": 77, "faixa_etaria": "75-84", "estado_civil": "Casado/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-111", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 1, "menores_18": null, "idosos_65": null, "sexo_titular": "Feminino", "idade": 55, "faixa_etaria": "55-64", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-112", "estado": "Inativo", "motivo_inativo": "Transferência ou mudança de morada", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Transferência ou mudança de morada", "marcacao_cor": "Sem cor", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-113", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Masculino", "idade": 76, "faixa_etaria": "75-84", "estado_civil": "Casado/a", "situacao_trabalho": "Desempregado/a e reformado/a", "localidade": "Caxias", "justificacao": "Insuficiência económica", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-114", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": 66, "faixa_etaria": "65-74", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-115", "estado": "Ativo", "motivo_inativo": "", "dimensao": 2, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Feminino", "idade": 37, "faixa_etaria": "30-44", "estado_civil": "Solteiro/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-116", "estado": "Inativo", "motivo_inativo": "Falta de atualização de documentos", "dimensao": 3, "criancas_12": 2, "menores_18": null, "idosos_65": null, "sexo_titular": "Masculino", "idade": 39, "faixa_etaria": "30-44", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Falta de atualização de documentos", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-117", "estado": "Ativo", "motivo_inativo": "", "dimensao": 3, "criancas_12": 2, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 30, "faixa_etaria": "30-44", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-118", "estado": "Ativo", "motivo_inativo": "", "dimensao": 3, "criancas_12": 0, "menores_18": 2, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 75, "faixa_etaria": "75-84", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a e reformado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-119", "estado": "Inativo", "motivo_inativo": "Falta de atualização de documentos", "dimensao": 3, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Falta de atualização de documentos", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-120", "estado": "Ativo", "motivo_inativo": "", "dimensao": 3, "criancas_12": 1, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Casado/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-121", "estado": "Inativo", "motivo_inativo": "Falta de atualização de documentos", "dimensao": 3, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Falta de atualização de documentos", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Faltou", "Faltou", "Faltou", "Entregue", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-122", "estado": "Inativo", "motivo_inativo": "Falta de atualização de documentos", "dimensao": 3, "criancas_12": 1, "menores_18": 1, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 35, "faixa_etaria": "30-44", "estado_civil": "Sem informação", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Insuficiência económica + despesas de saúde", "observacao_categoria": "Falta de atualização de documentos", "marcacao_cor": "Vermelho: sem legenda", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-123", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 3, "criancas_12": 0, "menores_18": 1, "idosos_65": null, "sexo_titular": "Feminino", "idade": 48, "faixa_etaria": "45-54", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Rosa: na plataforma, não na lista", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-124", "estado": "Inativo", "motivo_inativo": "Falta de atualização de documentos", "dimensao": 3, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Falta de atualização de documentos", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-125", "estado": "Inativo", "motivo_inativo": "Transferência ou mudança de morada", "dimensao": 3, "criancas_12": 1, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Casado/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Transferência ou mudança de morada", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-126", "estado": "Ativo", "motivo_inativo": "", "dimensao": 3, "criancas_12": 2, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-127", "estado": "Inativo", "motivo_inativo": "Outra nota", "dimensao": 3, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Outra nota", "marcacao_cor": "Rosa: na plataforma, não na lista", "m": ["Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-128", "estado": "Ativo", "motivo_inativo": "", "dimensao": 4, "criancas_12": null, "menores_18": 2, "idosos_65": null, "sexo_titular": "Feminino", "idade": 45, "faixa_etaria": "45-54", "estado_civil": "Casado/a", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-129", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 4, "criancas_12": 1, "menores_18": 1, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 47, "faixa_etaria": "45-54", "estado_civil": "Divorciado/a", "situacao_trabalho": "Desempregado/a", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-130", "estado": "Inativo", "motivo_inativo": "PTDQI", "dimensao": 4, "criancas_12": 1, "menores_18": 1, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 38, "faixa_etaria": "30-44", "estado_civil": "Sem informação", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "PTDQI", "marcacao_cor": "Vermelho: sem legenda", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-131", "estado": "Ativo", "motivo_inativo": "", "dimensao": 4, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Emergência", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-132", "estado": "Inativo", "motivo_inativo": "Falta de atualização de documentos", "dimensao": 4, "criancas_12": 3, "menores_18": 3, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 41, "faixa_etaria": "30-44", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Falta de atualização de documentos", "marcacao_cor": "Vermelho: sem legenda", "m": ["Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-133", "estado": "Ativo", "motivo_inativo": "", "dimensao": 4, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-134", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 4, "criancas_12": 2, "menores_18": null, "idosos_65": null, "sexo_titular": "Feminino", "idade": 42, "faixa_etaria": "30-44", "estado_civil": "Solteiro/a", "situacao_trabalho": "Desempregado/a", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-135", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 4, "criancas_12": 2, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 41, "faixa_etaria": "30-44", "estado_civil": "Casado/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-136", "estado": "Ativo", "motivo_inativo": "", "dimensao": 5, "criancas_12": 0, "menores_18": 2, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 54, "faixa_etaria": "45-54", "estado_civil": "Casado/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Sem registo", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-137", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 4, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-138", "estado": "Inativo", "motivo_inativo": "Falta de atualização de documentos", "dimensao": 4, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Falta de atualização de documentos", "marcacao_cor": "Vermelho: sem legenda", "m": ["Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-139", "estado": "Inativo", "motivo_inativo": "Sem nota", "dimensao": 4, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-140", "estado": "Ativo", "motivo_inativo": "", "dimensao": 4, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Amarelo: não está na plataforma", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-141", "estado": "Ativo", "motivo_inativo": "", "dimensao": 4, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": 47, "faixa_etaria": "45-54", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-142", "estado": "Ativo", "motivo_inativo": "", "dimensao": 5, "criancas_12": 3, "menores_18": 2, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 49, "faixa_etaria": "45-54", "estado_civil": "Casado/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-143", "estado": "Ativo", "motivo_inativo": "", "dimensao": 5, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 63, "faixa_etaria": "55-64", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-144", "estado": "Ativo", "motivo_inativo": "", "dimensao": 5, "criancas_12": 3, "menores_18": 3, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 39, "faixa_etaria": "30-44", "estado_civil": "Casado/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Faltou", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-145", "estado": "Ativo", "motivo_inativo": "", "dimensao": 5, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 57, "faixa_etaria": "55-64", "estado_civil": "Casado/a", "situacao_trabalho": "Empregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-146", "estado": "Ativo", "motivo_inativo": "", "dimensao": 5, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": 62, "faixa_etaria": "55-64", "estado_civil": "Casado/a", "situacao_trabalho": "Desempregado/a", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Entregue", "Sem registo"]}, {"id": "AG-147", "estado": "Inativo", "motivo_inativo": "Falta de atualização de documentos", "dimensao": 5, "criancas_12": 0, "menores_18": 0, "idosos_65": 0, "sexo_titular": "Feminino", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Casado/a", "situacao_trabalho": "Baixa médica", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Falta de atualização de documentos", "marcacao_cor": "Vermelho: sem legenda", "m": ["Sem registo", "Sem registo", "Sem registo", "Faltou", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-148", "estado": "Ativo", "motivo_inativo": "", "dimensao": 5, "criancas_12": 0, "menores_18": 0, "idosos_65": 1, "sexo_titular": "Feminino", "idade": 71, "faixa_etaria": "65-74", "estado_civil": "Viúvo/a", "situacao_trabalho": "Reformado/a ou pensionista", "localidade": "Caxias", "justificacao": "Sem informação", "observacao_categoria": "Sem nota", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-149", "estado": "Ativo", "motivo_inativo": "", "dimensao": 6, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Masculino", "idade": 41, "faixa_etaria": "30-44", "estado_civil": "Solteiro/a", "situacao_trabalho": "Empregado/a", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Atualizou processo", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-150", "estado": "Ativo", "motivo_inativo": "", "dimensao": 6, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "Emergência", "marcacao_cor": "Sem cor", "m": ["Sem registo", "Sem registo", "Sem registo", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Entregue", "Sem registo", "Sem registo", "Sem registo"]}, {"id": "AG-151", "estado": "Inativo", "motivo_inativo": "PTDQI", "dimensao": 7, "criancas_12": null, "menores_18": null, "idosos_65": null, "sexo_titular": "Sem informação", "idade": null, "faixa_etaria": "Sem informação", "estado_civil": "Sem informação", "situacao_trabalho": "Sem informação", "localidade": "Sem informação", "justificacao": "Sem informação", "observacao_categoria": "PTDQI", "marcacao_cor": "Vermelho: sem legenda", "m": ["Sem registo", "Sem registo", "Faltou", "Faltou", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo", "Sem registo"]}], "meses": ["2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], "mesLabel": {"2025-12": "dez 25", "2026-01": "jan 26", "2026-02": "fev 26", "2026-03": "mar 26", "2026-04": "abr 26", "2026-05": "mai 26", "2026-06": "jun 26", "2026-07": "jul 26", "2026-08": "ago 26", "2026-09": "set 26", "2026-10": "out 26", "2026-11": "nov 26", "2026-12": "dez 26"}, "gerado": "05/12/2026 00:42", "fonte": "BA_2026_com_Dados_EM_ATUALIZAÇÃO_03.12.26 SR. João.xlsx"};
+const MESES = DATA.meses, ML = DATA.mesLabel;
+const STATUS = ["Entregue","Sem saco","Faltou","Sem registo"];
+const STCOL = {"Entregue":"var(--st-entregue)","Sem saco":"var(--st-semsaco)","Faltou":"var(--st-faltou)","Sem registo":"var(--st-semreg)"};
+const SERIES = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"].map(v=>`var(${v})`);
+const LIGHT_FILLS = new Set(["var(--s3)","var(--s4)","var(--s5)","var(--gray)","var(--st-semreg)","var(--st-semsaco)"]);
+const NEUTRAL = new Set(["Sem informação","Sem registo","Outros","Sem nota"]);
+const SEQ = ["#cce3fd","#b6d5f8","#9dc8f7","#84b9f3","#6aabf1","#519ced","#338ced","#257de0","#2370cd","#1b64be","#1757ac","#0f4a96","#0e3d7e"];
+// sinalizadores (limiares editáveis)
+const FLAG_TAXA = {good:0.8, warn:0.6};      // taxa de comparência: ≥80% bom, 60-79,9% atenção, <60% crítico
+const FLAG_FALTAS = {warn:1, crit:3};        // faltas por agregado: 0 bom, 1-2 atenção, ≥3 crítico
+const fmt = n => n==null||isNaN(n) ? "–" : n.toLocaleString("pt-PT",{maximumFractionDigits:1});
+const pct = n => n==null||isNaN(n) ? "–" : (n*100).toLocaleString("pt-PT",{maximumFractionDigits:1})+"%";
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lc = s => s.charAt(0).toLowerCase()+s.slice(1);
+const sum = a => a.reduce((t,v)=>t+(v||0),0);
+const TIP = html => `data-tip="${encodeURIComponent(html)}"`;
+const FILT = (dk,v) => dk ? `data-fk="${dk}" data-fv="${encodeURIComponent(JSON.stringify(v))}"` : "";
+
+/* ================= dimensões ================= */
+const yesno = (v,lab) => v==null ? "Sem informação" : (v>0 ? "Com "+lab : "Sem "+lab);
+const DIMS = {
+  mes:{label:"Mês", rec:true, get:r=>r.mes, order:MESES, show:m=>ML[m]},
+  st:{label:"Estado da entrega", rec:true, get:r=>r.st, order:STATUS},
+  estado:{label:"Estado do agregado", get:a=>a.estado, order:["Ativo","Inativo"]},
+  dimensao:{label:"Dimensão do agregado", get:a=>a.dimensao, show:v=>v+(v==1?" pessoa":" pessoas"), num:true},
+  dimgrp:{label:"Dimensão do agregado (grupos)", get:a=>a.dimensao==1?"1 pessoa":a.dimensao==2?"2 pessoas":a.dimensao<=4?"3-4 pessoas":"5+ pessoas", order:["1 pessoa","2 pessoas","3-4 pessoas","5+ pessoas"]},
+  sexo_titular:{label:"Sexo do titular (derivado)", get:a=>a.sexo_titular, order:["Feminino","Masculino","Sem informação"]},
+  faixa_etaria:{label:"Faixa etária do titular", get:a=>a.faixa_etaria, order:["< 30","30-44","45-54","55-64","65-74","75-84","85+","Sem informação"]},
+  estado_civil:{label:"Estado civil", get:a=>a.estado_civil},
+  situacao_trabalho:{label:"Situação de trabalho", get:a=>a.situacao_trabalho},
+  justificacao:{label:"Justificação da inclusão", get:a=>a.justificacao},
+  localidade:{label:"Localidade", get:a=>a.localidade},
+  criancas:{label:"Crianças até 12 anos", get:a=>yesno(a.criancas_12,"crianças ≤12"), order:["Com crianças ≤12","Sem crianças ≤12","Sem informação"]},
+  menores:{label:"Menores até 18 anos", get:a=>yesno(a.menores_18,"menores ≤18"), order:["Com menores ≤18","Sem menores ≤18","Sem informação"]},
+  idosos:{label:"Idosos 65+ no agregado", get:a=>yesno(a.idosos_65,"idosos 65+"), order:["Com idosos 65+","Sem idosos 65+","Sem informação"]},
+  observacao_categoria:{label:"Observação (categoria)", get:a=>a.observacao_categoria},
+  motivo_inativo:{label:"Motivo de inatividade", get:a=>a.motivo_inativo||"(ativo)"},
+  marcacao_cor:{label:"Marcação por cor", get:a=>a.marcacao_cor},
+  assiduidade:{label:"Assiduidade do agregado", get:a=>a._assid, order:["Sempre presente","Faltou 1-2 vezes","Faltou 3+ vezes","Sem entregas registadas"]},
+};
+const AG = DATA.agregados;
+AG.forEach(a=>{
+  const f=a.m.filter(s=>s==="Faltou").length, c=a.m.filter(s=>s==="Entregue"||s==="Sem saco").length;
+  a._assid = c+f===0 ? "Sem entregas registadas" : f===0 ? "Sempre presente" : f<=2 ? "Faltou 1-2 vezes" : "Faltou 3+ vezes";
+});
+for (const [k,d] of Object.entries(DIMS)){
+  if (d.order) continue;
+  const c={}; AG.forEach(a=>{const v=d.get(a); c[v]=(c[v]||0)+1;});
+  d.order = Object.keys(c).sort((x,y)=> d.num ? (+x)-(+y) : (NEUTRAL.has(x)-NEUTRAL.has(y)) || c[y]-c[x]).map(v=>d.num?+v:v);
+}
+const show = (dk,v) => DIMS[dk] && DIMS[dk].show ? DIMS[dk].show(v) : v;
+const AGDIMS = Object.keys(DIMS).filter(k=>!DIMS[k].rec);
+
+/* ================= métricas ================= */
+const METRICS = {
+  cabazes:{label:"Cabazes entregues"},
+  pessoas_ab:{label:"Pessoas abrangidas (pessoas-mês)"},
+  agregados:{label:"Nº de agregados"},
+  pessoas:{label:"Nº de pessoas nos agregados"},
+  criancas:{label:"Nº de crianças ≤12"},
+  menores:{label:"Nº de menores ≤18"},
+  idosos:{label:"Nº de idosos 65+"},
+  faltas:{label:"Faltas"},
+  registos:{label:"Registos agregado-mês"},
+  taxa:{label:"Taxa de comparência", ratio:true, f:"pct", flag:"taxa"},
+  media:{label:"Cabazes por agregado", ratio:true, f:"dec"},
+};
+const mFmt = m => METRICS[m].f || "n";
+function agg(recs){
+  const ids=new Map(); let cab=0,pab=0,fal=0;
+  for(const r of recs){
+    ids.set(r.a.id,r.a);
+    if(r.st==="Entregue"||r.st==="Sem saco"){cab++;pab+=r.a.dimensao;}
+    else if(r.st==="Faltou") fal++;
+  }
+  const A=[...ids.values()], s=f=>A.reduce((t,a)=>t+(a[f]||0),0);
+  return {cabazes:cab,pessoas_ab:pab,faltas:fal,registos:recs.length,agregados:A.length,
+    pessoas:s("dimensao"),criancas:s("criancas_12"),menores:s("menores_18"),idosos:s("idosos_65"),
+    taxa:cab+fal?cab/(cab+fal):null, media:A.length?cab/A.length:null};
+}
+const fmtF = (f,v) => f==="pct"?pct(v) : f==="s"||f==="status" ? (v??"") : fmt(v);
+const fmtM = (m,v) => fmtF(mFmt(m),v);
+
+// variáveis numéricas ao nível do agregado (dentro dos meses filtrados)
+const AVARS = {
+  idade:{label:"Idade do titular", get:s=>s.a.idade},
+  dimensao:{label:"Dimensão do agregado", get:s=>s.a.dimensao, disc:true, add:true},
+  criancas_12:{label:"Crianças ≤12", get:s=>s.a.criancas_12, disc:true, add:true},
+  menores_18:{label:"Menores ≤18", get:s=>s.a.menores_18, disc:true, add:true},
+  idosos_65:{label:"Idosos 65+", get:s=>s.a.idosos_65, disc:true, add:true},
+  cabazes:{label:"Cabazes entregues", get:s=>s.cab, disc:true, add:true},
+  faltas:{label:"Faltas", get:s=>s.fal, disc:true, add:true},
+  sem_registo:{label:"Meses sem registo", get:s=>s.sr, disc:true, add:true},
+  pessoas_ab:{label:"Pessoas abrangidas (pessoas-mês)", get:s=>s.pab, disc:true, add:true},
+  taxa:{label:"Taxa de comparência", get:s=>s.taxa, f:"pct"},
+};
+function aStats(R){
+  const m=new Map();
+  for(const r of R){ if(!m.has(r.a.id)) m.set(r.a.id,{a:r.a,cab:0,fal:0,sr:0,pab:0,st:{}});
+    const s=m.get(r.a.id); s.st[r.mes]=r.st;
+    if(r.st==="Entregue"||r.st==="Sem saco"){s.cab++; s.pab+=r.a.dimensao;} else if(r.st==="Faltou") s.fal++; else if(r.st==="Sem registo") s.sr++; }
+  for(const s of m.values()) s.taxa = s.cab+s.fal ? s.cab/(s.cab+s.fal) : null;
+  return [...m.values()];
+}
+const flagLevel = (kind,v) => v==null ? null : kind==="taxa" ? (v>=FLAG_TAXA.good?"good":v>=FLAG_TAXA.warn?"warn":"crit") : kind==="faltas" ? (v>=FLAG_FALTAS.crit?"crit":v>=FLAG_FALTAS.warn?"warn":"good") : null;
+const FLAGICON = {good:"●", warn:"▲", crit:"◆"};
+const flagLegend = () => `<span><span class="flag f-good">●</span>taxa ≥ ${FLAG_TAXA.good*100}% ou 0 faltas</span><span><span class="flag f-warn">▲</span>taxa ${FLAG_TAXA.warn*100}-${FLAG_TAXA.good*100-0.1}% ou 1-2 faltas</span><span><span class="flag f-crit">◆</span>taxa &lt; ${FLAG_TAXA.warn*100}% ou 3+ faltas</span><span><i style="background:rgba(37,125,224,.35)"></i>intensidade = valor relativo ao máximo da coluna</span>`;
+
+/* ================= registos e filtros ================= */
+const ALLREC=[]; AG.forEach(a=>a.m.forEach((st,i)=>ALLREC.push({a,mes:MESES[i],st})));
+const FILTER_DIMS=["estado","st","dimensao","sexo_titular","faixa_etaria","estado_civil","situacao_trabalho","justificacao","localidade","criancas","menores","idosos","assiduidade","observacao_categoria","motivo_inativo","marcacao_cor"];
+const F={}; let mesIni=0, mesFim=MESES.length-1;
+function recs(ignoreMonths){
+  return ALLREC.filter(r=>{
+    if(!ignoreMonths){ const i=MESES.indexOf(r.mes); if(i<mesIni||i>mesFim) return false; }
+    for(const k in F){ if(!F[k]) continue; const d=DIMS[k]; if(!F[k].has(d.rec?d.get(r):d.get(r.a))) return false; }
+    return true;
+  });
+}
+function filterDesc(){
+  const parts=[ mesIni===mesFim ? ML[MESES[mesIni]] : `${ML[MESES[mesIni]]} a ${ML[MESES[mesFim]]}` ];
+  for(const k of FILTER_DIMS){ if(!F[k]) continue; const v=DIMS[k].order.filter(x=>F[k].has(x)).map(x=>show(k,x));
+    parts.push(`${DIMS[k].label}: ${v.length? (v.length<=3? v.join(", ") : v.length+" valores") : "nenhum"}`); }
+  if(parts.length===1) parts.push("todos os agregados");
+  return parts.join(" · ");
+}
+function buildFilters(){
+  const row=document.getElementById("filterRow"); row.innerHTML="";
+  const lab=document.createElement("span"); lab.className="lbl"; lab.textContent="Meses"; row.appendChild(lab);
+  const s1=document.createElement("select"), s2=document.createElement("select");
+  MESES.forEach((m,i)=>{s1.add(new Option(ML[m],i)); s2.add(new Option(ML[m],i));});
+  s1.value=mesIni; s2.value=mesFim;
+  s1.onchange=()=>{mesIni=+s1.value; if(mesIni>mesFim){mesFim=mesIni;s2.value=mesFim;} render();};
+  s2.onchange=()=>{mesFim=+s2.value; if(mesFim<mesIni){mesIni=mesFim;s1.value=mesIni;} render();};
+  row.append(s1, document.createTextNode("–"), s2);
+  for(const k of FILTER_DIMS){
+    const dd=document.createElement("div"); dd.className="dd"; dd.dataset.k=k;
+    const b=document.createElement("button"); dd.appendChild(b);
+    const m=document.createElement("div"); m.className="menu"; dd.appendChild(m);
+    b.onclick=e=>{e.stopPropagation(); document.querySelectorAll(".dd.open").forEach(x=>x!==dd&&x.classList.remove("open")); dd.classList.toggle("open"); if(dd.classList.contains("open")) fillMenu(k,m);};
+    m.onclick=e=>e.stopPropagation();
+    row.appendChild(dd);
+  }
+  const r=document.createElement("button"); r.className="reset"; r.textContent="Limpar filtros";
+  r.onclick=()=>{for(const k in F) delete F[k]; mesIni=0; mesFim=MESES.length-1; buildFilters(); render();};
+  row.appendChild(r);
+  updateFilterLabels();
+}
+document.addEventListener("click",()=>document.querySelectorAll(".dd.open").forEach(x=>x.classList.remove("open")));
+function fillMenu(k,m){
+  const d=DIMS[k]; const cnt={};
+  if(d.rec) ALLREC.forEach(r=>{const v=d.get(r); cnt[v]=(cnt[v]||0)+1;});
+  else AG.forEach(a=>{const v=d.get(a); cnt[v]=(cnt[v]||0)+1;});
+  m.innerHTML=`<div class="acts"><a data-a="all">Todos</a><a data-a="none">Nenhum</a></div>`;
+  d.order.filter(v=>cnt[v]).forEach(v=>{
+    const l=document.createElement("label"), c=document.createElement("input"); c.type="checkbox";
+    c.checked=!F[k]||F[k].has(v);
+    c.onchange=()=>{ if(!F[k]) F[k]=new Set(d.order); c.checked?F[k].add(v):F[k].delete(v); if(F[k].size>=d.order.length) delete F[k]; render(); };
+    l.append(c, document.createTextNode(show(k,v)));
+    const n=document.createElement("span"); n.className="n"; n.textContent=cnt[v]; l.appendChild(n);
+    m.appendChild(l);
+  });
+  m.querySelector("[data-a=all]").onclick=()=>{delete F[k]; fillMenu(k,m); render();};
+  m.querySelector("[data-a=none]").onclick=()=>{F[k]=new Set(); fillMenu(k,m); render();};
+}
+function updateFilterLabels(){
+  document.querySelectorAll(".dd").forEach(dd=>{
+    const k=dd.dataset.k, d=DIMS[k], b=dd.querySelector("button");
+    if(!F[k]){b.textContent=d.label+" ▾"; b.classList.remove("on");}
+    else { const vals=[...F[k]]; b.textContent=d.label+": "+(vals.length===1?show(k,vals[0]):vals.length+" selec.")+" ▾"; b.classList.add("on"); }
+  });
+}
+function setFilter(k,v){
+  if(k==="mes"){const i=MESES.indexOf(v); if(i<0) return; mesIni=mesFim=i; buildFilters(); render(); return;}
+  if(!FILTER_DIMS.includes(k)) return;
+  F[k]=new Set([v]); render();
+}
+
+/* ================= tooltip e interação ================= */
+const tip=document.getElementById("tip");
+function showTip(e,html){tip.innerHTML=html; tip.style.display="block"; const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8); tip.style.left=x+"px"; tip.style.top=(e.clientY+14)+"px";}
+function hideTip(){tip.style.display="none";}
+function wireInteractions(el){
+  el.onmousemove=e=>{ const t=e.target.closest("[data-tip]"); if(t&&el.contains(t)) showTip(e,decodeURIComponent(t.dataset.tip)); else hideTip(); };
+  el.onmouseleave=hideTip;
+  el.onclick=e=>{ const t=e.target.closest("[data-fk]"); if(t&&el.contains(t)){ hideTip(); setFilter(t.dataset.fk, JSON.parse(decodeURIComponent(t.dataset.fv))); } };
+}
+
+/* ================= utilidades de gráfico ================= */
+function cube(R, dimX, dimS, metric){
+  const dx=DIMS[dimX], ds=dimS?DIMS[dimS]:null, groups=new Map(), byX=new Map(), byS=new Map();
+  for(const r of R){
+    const x = dx.rec?dx.get(r):dx.get(r.a);
+    const s = ds ? (ds.rec?ds.get(r):ds.get(r.a)) : "_";
+    const key=x+"\u0001"+s; if(!groups.has(key)) groups.set(key,{x,s,r:[]}); groups.get(key).r.push(r);
+    if(!byX.has(x)) byX.set(x,[]); byX.get(x).push(r);
+    if(!byS.has(s)) byS.set(s,[]); byS.get(s).push(r);
+  }
+  const xs=dx.order.filter(v=>byX.has(v));
+  const ss = ds ? ds.order.filter(v=>byS.has(v)) : ["_"];
+  const val={}; for(const g of groups.values()) val[g.x+"\u0001"+g.s]=agg(g.r)[metric];
+  const tot={}; xs.forEach(x=>tot[x]=agg(byX.get(x))[metric]);
+  const sTot={}; ss.forEach(s=>sTot[s]=agg(byS.get(s)||[])[metric]);
+  return {xs,ss,val,tot,sTot,grand:agg(R)[metric],get:(x,s)=>val[x+"\u0001"+s]};
+}
+function colorFor(dim, v){
+  if(!dim) return "var(--s1)";
+  if(dim==="st") return STCOL[v];
+  if(NEUTRAL.has(v)||v==="Outros") return "var(--gray)";
+  const ord=DIMS[dim].order.filter(x=>!NEUTRAL.has(x)); const i=ord.indexOf(v);
+  return i>=0&&i<SERIES.length ? SERIES[i] : "var(--gray)";
+}
+const inkOn = fill => LIGHT_FILLS.has(fill) ? "#191919" : "#ffffff";
+function niceMax(v){ if(!(v>0)) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))); const n=v/p; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p; }
+const textW = (s,size=11) => String(s).length*size*0.58+4;
+function Placer(){ const boxes=[]; return {
+  fits(b){ return !boxes.some(o=>b.x1<o.x2+2 && b.x2>o.x1-2 && b.y1<o.y2+1 && b.y2>o.y1-1); },
+  add(b){ boxes.push(b); }, tryAdd(b){ if(this.fits(b)){ boxes.push(b); return true;} return false; } };}
+function seqColor(t){ t=Math.max(0,Math.min(1,t)); return SEQ[Math.round(t*(SEQ.length-1))]; }
+const seqInk = t => t>0.55 ? "#ffffff" : "#191919";
+function legendItems(dim, vals){ return (!dim||vals.length<2) ? [] : vals.map(v=>({c:colorFor(dim,v), t:show(dim,v)})); }
+function hashU(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return (h>>>0)/4294967295; }
+function quant(sorted,p){ if(!sorted.length) return null; const pos=(sorted.length-1)*p, lo=Math.floor(pos), hi=Math.ceil(pos); return sorted[lo]+(sorted[hi]-sorted[lo])*(pos-lo); }
+function pearson(xs,ys){ const n=xs.length; if(n<3) return null; const mx=sum(xs)/n,my=sum(ys)/n; let a=0,b=0,c=0; for(let i=0;i<n;i++){const dx=xs[i]-mx,dy=ys[i]-my;a+=dx*dy;b+=dx*dx;c+=dy*dy;} return b&&c? a/Math.sqrt(b*c) : null; }
+function axisRange(vals, f){ const mx=Math.max(...vals), mn=Math.min(...vals); if(f==="pct") return [0,1]; let lo=0; if(mn>0 && (mx-mn)/mx<0.6) lo=Math.floor(mn/10)*10; return [lo, lo+niceMax((mx-lo)*1.06||1)]; }
+function arcPath(cx,cy,r0,r1,a0,a1){
+  if(a1-a0>=Math.PI*2-1e-6) a1=a0+Math.PI*2-1e-4;
+  const p=(r,a)=>[cx+r*Math.cos(a), cy+r*Math.sin(a)], L=(a1-a0)>Math.PI?1:0;
+  const [x1,y1]=p(r1,a0),[x2,y2]=p(r1,a1);
+  if(r0<=0) return `M${cx},${cy}L${x1},${y1}A${r1},${r1} 0 ${L} 1 ${x2},${y2}Z`;
+  const [x3,y3]=p(r0,a1),[x4,y4]=p(r0,a0);
+  return `M${x1},${y1}A${r1},${r1} 0 ${L} 1 ${x2},${y2}L${x3},${y3}A${r0},${r0} 0 ${L} 0 ${x4},${y4}Z`;
+}
+function squarify(items, X, Y, Wd, Hd){
+  const total=sum(items.map(i=>i.v)); if(!(total>0)||Wd<=0||Hd<=0) return [];
+  const scale=Wd*Hd/total, list=items.filter(i=>i.v>0).map(i=>({...i,a:i.v*scale})).sort((a,b)=>b.a-a.a), out=[];
+  let x=X,y=Y,w=Wd,h=Hd,row=[];
+  const worst=(r,side)=>{ const s=sum(r.map(i=>i.a)), mx=Math.max(...r.map(i=>i.a)), mn=Math.min(...r.map(i=>i.a)); return Math.max(side*side*mx/(s*s),(s*s)/(side*side*mn)); };
+  const lay=r=>{ const s=sum(r.map(i=>i.a));
+    if(w>=h){ const cw=s/h; let cy=y; r.forEach(i=>{const rh=i.a/cw; out.push({...i,x,y:cy,w:cw,h:rh}); cy+=rh;}); x+=cw; w-=cw; }
+    else { const ch=s/w; let cx=x; r.forEach(i=>{const rw=i.a/ch; out.push({...i,x:cx,y,w:rw,h:ch}); cx+=rw;}); y+=ch; h-=ch; } };
+  while(list.length){ const side=Math.min(w,h), it=list[0];
+    if(!row.length || worst([...row,it],side)<=worst(row,side)){ row.push(it); list.shift(); } else { lay(row); row=[]; } }
+  if(row.length) lay(row);
+  return out;
+}
+// eixo X categórico: devolve espaço necessário e se roda os rótulos
+function xAxisLayout(labels, bw){ const rot=labels.some(l=>textW(l,11.5)>bw-4); if(!rot) return {rot:false,pb:36,plMin:0};
+  const L=Math.min(22,Math.max(...labels.map(l=>String(l).length))); const w=L*11*0.56; return {rot:true, pb:Math.round(w*0.64)+26, plMin:Math.round(w*0.77)-Math.round(bw/2)+8}; }
+const xRotLabel=(cx,y,lab,extra="")=>`<text transform="translate(${cx},${y}) rotate(-40)" font-size="11" text-anchor="end" fill="var(--text)" ${extra}>${esc(String(lab).slice(0,22))}</text>`;
+const svgWrap=(W,H,inner)=>`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img">${inner}</svg>`;
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.size||11}" text-anchor="${o.anchor||"start"}" fill="${o.fill||"var(--text2)"}"${o.weight?` font-weight="${o.weight}"`:""}${o.extra||""} pointer-events="${o.pe||"none"}">${esc(t)}</text>`;
+
+/* ================= modelo de tabela ================= */
+function cubeModel(C,o,title,sub){
+  const {xs,ss,tot,sTot,grand}=C, f=mFmt(o.metric);
+  const pctMode = o.mode==="pct" && o.dimS && !METRICS[o.metric].ratio;
+  const valOf=(x,s)=> pctMode ? (tot[x]?(C.get(x,s)||0)/tot[x]:null) : (C.get(x,s) ?? null);
+  const pf = pctMode ? "pct" : f, flag=METRICS[o.metric].flag;
+  const cols=[{l:DIMS[o.dimX].label,f:"s"}].concat(o.dimS? ss.map(s=>({l:show(o.dimS,s),f:pf,heat:!pctMode&&!flag,flag:pctMode?null:flag})):[]).concat([{l:"Total"+(o.dimS?"":": "+METRICS[o.metric].label),f,heat:!o.dimS&&!flag,flag}]);
+  const rows=xs.map(x=>[show(o.dimX,x)].concat(o.dimS?ss.map(s=>valOf(x,s)):[]).concat([tot[x]]));
+  const totRow=["Total"].concat(o.dimS? ss.map(s=> pctMode ? (grand?sTot[s]/grand:null) : sTot[s]):[]).concat([grand]);
+  return {title, subtitle:sub+(pctMode?" · valores em % de cada linha":""), cols, rows, total:totRow};
+}
+function renderTable(el, M, onSort){
+  const mx=M.cols.map((c,i)=> c.heat ? Math.max(0,...M.rows.map(r=>typeof r[i]==="number"?r[i]:0)) : 0);
+  let h=`<table><tr>${M.cols.map((c,i)=>`<th class="${i===0||c.f==="s"?"l":""} ${M.sortable?"s":""}" data-i="${i}">${esc(c.l)}${M.sortIdx===i?(M.sortDir<0?" ↓":" ↑"):""}</th>`).join("")}</tr>`;
+  const cellHTML=(v,i,tot)=>{ const c=M.cols[i], f=c.f;
+    if(f==="status") return `<td title="${esc(v||"(fora do filtro)")}">${v?`<span class="cell" style="background:${STCOL[v]}"></span>`:""}</td>`;
+    if(f==="s") return `<td class="l">${esc(v??"–")}</td>`;
+    let st="", pre="";
+    if(c.heat && !tot && typeof v==="number" && mx[i]>0) st=` style="background:rgba(37,125,224,${(0.04+0.36*v/mx[i]).toFixed(3)})"`;
+    const lv=c.flag?flagLevel(c.flag,v):null; if(lv) pre=`<span class="flag f-${lv}" title="${lv==="good"?"bom":lv==="warn"?"atenção":"crítico"}">${FLAGICON[lv]}</span>`;
+    return `<td${st}>${pre}${esc(fmtF(f,v))}</td>`; };
+  M.rows.forEach(r=>h+=`<tr>${r.map((v,i)=>cellHTML(v,i,false)).join("")}</tr>`);
+  if(M.total) h+=`<tr class="tot">${M.total.map((v,i)=> i===0?`<td class="l">${esc(v)}</td>` : v==null?"<td></td>":cellHTML(v,i,true)).join("")}</tr>`;
+  el.innerHTML=h+"</table>";
+  if(M.sortable&&onSort) el.querySelectorAll("th.s").forEach(th=>th.onclick=()=>onSort(+th.dataset.i));
+}
+
+/* ================= exportação Excel ================= */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  const u16=v=>[v&255,(v>>8)&255], u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const [name,txt] of files){
+    const nb=enc.encode(name), data=enc.encode(txt), crc=crc32(data);
+    const lh=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0)]);
+    parts.push(lh,nb,data);
+    cen.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=lh.length+nb.length+data.length;
+  }
+  const cs=cen.reduce((t,a)=>t+a.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cen,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+const xesc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+function colName(i){let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+function exportXLSX(M){
+  if(!M) return;
+  // estilos: 0 normal,1 negrito,2 %,3 decimal,4 título,5 subtítulo,6 negrito %,7 negrito decimal, 8/9/10 % bom/atenção/crítico, 11/12/13 número bom/atenção/crítico
+  const FL={good:0,warn:1,crit:2};
+  const styleOf=(c,v,bold)=>{ const f=c.f; const lv=c.flag&&!bold?flagLevel(c.flag,v):null;
+    if(lv) return (f==="pct"?8:11)+FL[lv];
+    return f==="pct"?(bold?6:2) : f==="dec"?(bold?7:3) : bold?1:0; };
+  const rows=[]; let r=1;
+  const cell=(ci,v,st)=>{ const ref=colName(ci)+r;
+    if(v==null||v==="") return `<c r="${ref}" s="${st}"/>`;
+    if(typeof v==="number" && isFinite(v)) return `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+    return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`; };
+  rows.push(`<row r="${r}">${cell(0,M.title,4)}</row>`); r++;
+  rows.push(`<row r="${r}">${cell(0,M.subtitle,5)}</row>`); r++;
+  rows.push(`<row r="${r}">${cell(0,"Gerado a "+new Date().toLocaleString("pt-PT")+" a partir de "+DATA.fonte,5)}</row>`); r++;
+  if(M.cols.some(c=>c.flag)){ rows.push(`<row r="${r}">${cell(0,`Sinalizadores: verde = taxa ≥ ${FLAG_TAXA.good*100}% ou 0 faltas; amarelo = taxa ${FLAG_TAXA.warn*100}-${FLAG_TAXA.good*100}% ou 1-2 faltas; vermelho = taxa < ${FLAG_TAXA.warn*100}% ou 3+ faltas`,5)}</row>`); }
+  r++;
+  rows.push(`<row r="${r}">${M.cols.map((c,i)=>cell(i,c.l,1)).join("")}</row>`); const hdr=r; r++;
+  M.rows.forEach(row=>{ rows.push(`<row r="${r}">${row.map((v,i)=>cell(i,v,M.cols[i].f==="status"?0:styleOf(M.cols[i],v,false))).join("")}</row>`); r++; });
+  if(M.total){ rows.push(`<row r="${r}">${M.total.map((v,i)=>cell(i,v,styleOf(M.cols[i],v,true))).join("")}</row>`); r++; }
+  const widths=M.cols.map((c,i)=>Math.min(60,Math.max(10,String(c.l).length+2,...M.rows.map(x=>String(x[i]??"").length+2))));
+  const last=colName(M.cols.length-1)+(hdr+M.rows.length);
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${hdr}" topLeftCell="A${hdr+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.join("")}</sheetData><autoFilter ref="A${hdr}:${last}"/></worksheet>`;
+  const fillX=c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0%"/><numFmt numFmtId="165" formatCode="0.0"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="13"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF666666"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fillX("C6EFCE")}${fillX("FFEB9C")}${fillX("FFC7CE")}</fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="14"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/><xf fontId="2" applyFont="1"/><xf fontId="3" applyFont="1"/><xf fontId="1" numFmtId="164" applyFont="1" applyNumberFormat="1"/><xf fontId="1" numFmtId="165" applyFont="1" applyNumberFormat="1"/><xf numFmtId="164" fillId="2" applyNumberFormat="1" applyFill="1"/><xf numFmtId="164" fillId="3" applyNumberFormat="1" applyFill="1"/><xf numFmtId="164" fillId="4" applyNumberFormat="1" applyFill="1"/><xf fillId="2" applyFill="1"/><xf fillId="3" applyFill="1"/><xf fillId="4" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const files=[
+    ["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Dados" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Dados!$A$${hdr}:$${colName(M.cols.length-1)}$${hdr+M.rows.length}</definedName></definedNames></workbook>`],
+    ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/worksheets/sheet1.xml",sheet],["xl/styles.xml",styles],
+  ];
+  download(zip(files), slug(M.title)+".xlsx");
+}
+const slug=s=>("BA - "+s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w\- ]+/g," ").replace(/\s+/g," ").trim().slice(0,90);
+function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); }
+
+/* ================= exportação PNG ================= */
+function resolveVars(s){ const cs=getComputedStyle(document.documentElement); return s.replace(/var\((--[\w-]+)\)/g,(m,n)=>cs.getPropertyValue(n).trim()||"#000"); }
+function wrapText(t,maxChars){ const w=String(t).split(" "), out=[]; let cur=""; for(const x of w){ if((cur+" "+x).trim().length>maxChars){ if(cur) out.push(cur); cur=x; } else cur=(cur+" "+x).trim(); } if(cur) out.push(cur); return out; }
+function exportPNG(chartEl, title, subtitle, legend){
+  const svgs=[...chartEl.querySelectorAll("svg")]; if(!svgs.length) return;
+  const svgEl=svgs[0];
+  const W=+svgEl.getAttribute("width"), H=+svgEl.getAttribute("height"), pad=20;
+  const tl=wrapText(title, Math.floor(W/8.6)), sl=wrapText(subtitle, Math.floor(W/6.4));
+  let y=pad, head="";
+  tl.forEach(l=>{ y+=19; head+=`<text x="${pad}" y="${y}" font-size="16" font-weight="600" fill="#191919">${esc(l)}</text>`; });
+  sl.forEach(l=>{ y+=17; head+=`<text x="${pad}" y="${y}" font-size="12" fill="#666666">${esc(l)}</text>`; });
+  y+=10;
+  if(legend.length){ let lx=pad; y+=14;
+    legend.forEach(it=>{ if(it.head){ if(lx>pad){ lx=pad; y+=18; } head+=`<text x="${lx}" y="${y}" font-size="12" font-weight="600" fill="#191919">${esc(it.t)}</text>`; lx+=textW(it.t,12)+10; return; }
+      if(it.grad){ head+=`<defs><linearGradient id="g1">${SEQ.map((c,i)=>`<stop offset="${i/(SEQ.length-1)}" stop-color="${c}"/>`).join("")}</linearGradient></defs><text x="${lx}" y="${y}" font-size="12" fill="#666666">${esc(it.lo)}</text><rect x="${lx+textW(it.lo,12)+4}" y="${y-10}" width="120" height="10" rx="3" fill="url(#g1)"/><text x="${lx+textW(it.lo,12)+130}" y="${y}" font-size="12" fill="#666666">${esc(it.hi)}</text>`; lx+=textW(it.lo,12)+140+textW(it.hi,12); return; }
+      const w=textW(it.t,12)+26; if(lx+w>W+pad){ lx=pad; y+=18; }
+      head+=`<rect x="${lx}" y="${y-10}" width="10" height="10" rx="3" fill="${it.c}"/><text x="${lx+15}" y="${y}" font-size="12" fill="#666666">${esc(it.t)}</text>`; lx+=w; });
+    y+=10; }
+  const fl=wrapText(`Banco Alimentar · Mercearia Social do CCP Caxias · fonte: ${DATA.fonte} · exportado a ${new Date().toLocaleDateString("pt-PT")}`, Math.floor(W/5.9));
+  const foot=fl.map((l,i)=>`<text x="${pad}" y="${y+H+18+i*14}" font-size="10.5" fill="#8a8a8a">${esc(l)}</text>`).join("");
+  const TW=W+pad*2, TH=y+H+18+fl.length*14+8;
+  const full=resolveVars(`<svg xmlns="http://www.w3.org/2000/svg" width="${TW}" height="${TH}" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif"><rect width="100%" height="100%" fill="#ffffff"/>${head}<g transform="translate(${pad},${y})">${svgEl.innerHTML}</g>${foot}</svg>`);
+  const img=new Image(), scale=2;
+  img.onload=()=>{ const c=document.createElement("canvas"); c.width=TW*scale; c.height=TH*scale; const x=c.getContext("2d"); x.scale(scale,scale); x.drawImage(img,0,0); c.toBlob(b=>download(b, slug(title)+".png"),"image/png"); };
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(full);
+}
+
+/* =====================================================================
+   RENDERIZADORES. Cada um devolve {html, legend, title, extra, model, warn}
+   ===================================================================== */
+
+/* --- colunas, barras, linhas, áreas --- */
+function rBars(p, R, W, o){
+  const dimS = o.single ? null : (p.dimS||null);
+  const C=cube(R,p.dimX,dimS,p.metric), {xs,ss}=C;
+  const ratio=METRICS[p.metric].ratio;
+  let mode=o.mode; if(ratio && (mode==="stacked"||mode==="pct")) mode="grouped";
+  if(!dimS && mode!=="overlap") mode="stacked";
+  const kind=o.kind||"bar", horiz=o.orient==="h";
+  const raw=(x,s)=>C.get(x,s), get=(x,s)=>raw(x,s)||0;
+  const stackTot=x=>ss.reduce((t,s)=>t+get(x,s),0);
+  const vOf=(x,s)=> mode==="pct" ? (stackTot(x)?get(x,s)/stackTot(x):0) : get(x,s);
+  const segLabel=(x,s)=> mode==="pct" ? pct(vOf(x,s)) : fmtM(p.metric,raw(x,s));
+  const title = chartTitle(p.metric,p.dimX,dimS,mode);
+  const res={title, legend:legendItems(dimS,ss), model:cubeModel(C,{dimX:p.dimX,dimS,metric:p.metric,mode},"Tabela: "+title,filterDesc())};
+  if(ratio && o.mode!=="grouped" && o.mode!=="overlap" && dimS) res.warn="Taxas e médias não se somam: mostrado como agrupado.";
+  if(!xs.length){ res.html='<div class="note">Sem dados para estes filtros.</div>'; return res; }
+  const isPct = mode==="pct"||mFmt(p.metric)==="pct";
+  let max = mode==="pct"?1 : (mode==="stacked"&&dimS)? Math.max(...xs.map(stackTot)) : Math.max(...xs.flatMap(x=>ss.map(s=>get(x,s))));
+  max = isPct ? 1 : niceMax(Math.max(max*1.08, ratio?0:4));
+  const tickF = v=> isPct? Math.round(v*100)+"%" : fmt(v);
+  const tipFor=(x,s)=>{ const q=[`<b>${esc(show(p.dimX,x))}</b>`]; if(dimS) q.push(esc(show(dimS,s)));
+    q.push(`${METRICS[p.metric].label}: <b>${fmtM(p.metric,raw(x,s))}</b>`); if(mode==="pct") q.push(`Peso: ${pct(vOf(x,s))}`); return TIP(q.join("<br>")); };
+  const P=Placer(); let svg="", labs="", H;
+  const inLabel=(cx,cy,t,fill)=>{ labs+=T(cx,cy+4,t,{size:10.5,anchor:"middle",fill:inkOn(fill)}); };
+  const out=(x,y,t,anchor="start",size=11)=>{ labs+=T(x,y,t,{size,anchor}); };
+  const xlab=(x)=>FILT(p.dimX,x);
+  if(horiz && kind==="bar"){
+    const lw=Math.min(250, Math.max(90, ...xs.map(x=>textW(show(p.dimX,x),12.5))));
+    const nb = mode==="grouped"?ss.length:1, bh = nb===1?20:Math.max(8, Math.min(16, 34/nb)), gap=2;
+    const rowH = nb*bh + (nb-1)*gap + 12; H = xs.length*rowH + 30;
+    const pw=W-lw-64, X=v=>lw+v/max*pw;
+    for(let t=0;t<=4;t++){const v=max*t/4; svg+=`<line x1="${X(v)}" x2="${X(v)}" y1="0" y2="${H-22}" stroke="var(--grid)"/>`+T(X(v),H-6,tickF(v),{anchor:"middle",fill:"var(--text3)"});}
+    xs.forEach((x,i)=>{
+      const y0=i*rowH+6;
+      svg+=T(lw-8,y0+(rowH-12)/2+4,show(p.dimX,x),{size:12,anchor:"end",fill:"var(--text)",pe:"all",extra:` style="cursor:pointer" ${xlab(x)}`});
+      let acc=0;
+      ss.forEach((s,j)=>{
+        const v=vOf(x,s); if(!v && mode!=="grouped") return;
+        const y = mode==="grouped"? y0+j*(bh+gap) : y0;
+        const x1 = mode==="grouped"? X(0) : X(acc), w=Math.max(0,X(acc+v)-X(acc)-(mode==="grouped"?0:2));
+        if(mode!=="grouped") acc+=v;
+        const fill=dimS?colorFor(dimS,s):"var(--s1)";
+        svg+=`<rect x="${x1}" y="${y}" width="${Math.max(w, v?1.5:0)}" height="${bh}" rx="3" fill="${fill}" style="cursor:pointer" ${tipFor(x,s)} ${xlab(x)}/>`;
+        if(p.labels && v && dimS){
+          const t=segLabel(x,s), tw=textW(t,10.5);
+          if(mode!=="grouped"){ if(w>=tw+6 && bh>=12) inLabel(x1+w/2, y+bh/2, t, fill); }
+          else if(bh>=9){ const fs=Math.min(10.5,bh+1), b={x1:x1+w+4,x2:x1+w+4+textW(t,fs),y1:y,y2:y+bh}; if(P.tryAdd(b)) out(b.x1, y+bh/2+fs/2-1, t, "start", fs); }
+        }
+      });
+      if(mode==="stacked"){ const t=fmtM(p.metric, dimS?stackTot(x):raw(x,ss[0])); out(X(stackTot(x))+5, y0+bh/2+4, t); }
+    });
+  } else {
+    const labsX=xs.map(x=>String(show(p.dimX,x))), AX=xAxisLayout(labsX,(W-60)/xs.length);
+    const pl=Math.max(48,AX.plMin), pb=AX.pb, pt=16, pw=W-pl-12; H=260+pb; const ph=H-pb-pt, bw=pw/xs.length;
+    const Y=v=>pt+ph-(v/max)*ph;
+    for(let t=0;t<=4;t++){const v=max*t/4; svg+=`<line x1="${pl}" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>`+T(pl-6,Y(v)+4,tickF(v),{anchor:"end",fill:"var(--text3)"});}
+    xs.forEach((x,i)=>{
+      const cx=pl+i*bw+bw/2, lab=labsX[i];
+      svg+= AX.rot ? xRotLabel(cx,H-pb+12,lab,` style="cursor:pointer" ${xlab(x)}`)
+                : T(cx,H-pb+16,lab,{size:11.5,anchor:"middle",fill:"var(--text)",pe:"all",extra:` style="cursor:pointer" ${xlab(x)}`});
+    });
+    if(kind==="line"||kind==="area"){
+      const stacked = kind==="area" && mode==="stacked" && dimS;
+      const base={}; xs.forEach(x=>base[x]=0);
+      const pts={};
+      ss.forEach(s=>{ pts[s]=xs.map((x,i)=>{ const v=vOf(x,s), b0=stacked?base[x]:0, y1=stacked?b0+v:v; if(stacked) base[x]=y1; return [pl+i*bw+bw/2, Y(y1), Y(b0)]; }); });
+      if(kind==="area"){
+        [...ss].forEach(s=>{ const c=dimS?colorFor(dimS,s):"var(--s1)", P1=pts[s];
+          const d=`M${P1.map(q=>q[0]+","+q[1]).join("L")}L${[...P1].reverse().map(q=>q[0]+","+q[2]).join("L")}Z`;
+          svg+=`<path d="${d}" fill="${c}" fill-opacity="${stacked?0.8:0.22}" stroke="${stacked?"var(--surface)":"none"}" stroke-width="${stacked?1:0}"/>`; });
+      }
+      ss.forEach(s=>{ svg+=`<polyline fill="none" stroke="${dimS?colorFor(dimS,s):"var(--s1)"}" stroke-width="2" points="${pts[s].map(q=>q[0]+","+q[1]).join(" ")}"/>`; });
+      ss.forEach(s=>pts[s].forEach(q=>P.add({x1:q[0]-5,x2:q[0]+5,y1:q[1]-5,y2:q[1]+5})));
+      ss.forEach(s=>xs.forEach((x,i)=>svg+=`<circle cx="${pts[s][i][0]}" cy="${pts[s][i][1]}" r="${kind==="area"?3.5:4.5}" fill="${dimS?colorFor(dimS,s):"var(--s1)"}" stroke="var(--surface)" stroke-width="2" style="cursor:pointer" ${tipFor(x,s)} ${xlab(x)}/>`));
+      if(p.labels || ss.length===1) ss.forEach(s=>xs.forEach((x,i)=>{
+        const t=segLabel(x,s), tw=textW(t), [px,py]=pts[s][i];
+        for(const dy of [-9,15]){ const b={x1:px-tw/2,x2:px+tw/2,y1:py+dy-10,y2:py+dy+2}; if(b.y1>=0 && b.y2<=H-pb && P.tryAdd(b)){ out(px,py+dy,t,"middle"); break; } }
+      }));
+    } else {
+      const inner=bw*0.72, nb=mode==="grouped"?ss.length:1, w=inner/nb;
+      xs.forEach((x,i)=>{
+        let acc=0; const x0=pl+i*bw+(bw-inner)/2;
+        ss.forEach((s,j)=>{
+          const v=vOf(x,s); if(!v) return;
+          const bx = mode==="grouped"? x0+j*w : x0, by = mode==="grouped"? Y(v) : Y(acc+v);
+          const h = mode==="grouped"? Y(0)-Y(v) : Y(acc)-Y(acc+v)-(dimS?2:0);
+          if(mode!=="grouped") acc+=v;
+          const fill=dimS?colorFor(dimS,s):"var(--s1)", bww=Math.max(1,w-(nb>1?2:0));
+          svg+=`<rect x="${bx+(nb>1?1:0)}" y="${by}" width="${bww}" height="${Math.max(0,h)}" rx="3" fill="${fill}" style="cursor:pointer" ${tipFor(x,s)} ${xlab(x)}/>`;
+          if(p.labels && dimS){
+            const t=segLabel(x,s), tw=textW(t,10.5);
+            if(mode!=="grouped"){ if(h>=15 && bww>=tw+4) inLabel(bx+bww/2, by+h/2, t, fill); }
+            else { const b={x1:bx+bww/2-tw/2,x2:bx+bww/2+tw/2,y1:by-15,y2:by-3}; if(bww>=tw-2 && P.tryAdd(b)) out(bx+bww/2+1, by-5, t, "middle", 10.5); }
+          }
+        });
+        if(mode==="stacked"){
+          const tv=dimS?stackTot(x):get(x,ss[0]), t=fmtM(p.metric, dimS?tv:raw(x,ss[0])), tw=textW(t);
+          const b={x1:pl+i*bw+bw/2-tw/2,x2:pl+i*bw+bw/2+tw/2,y1:Y(tv)-17,y2:Y(tv)-5};
+          if(P.tryAdd(b)) out(pl+i*bw+bw/2, Y(tv)-6, t, "middle");
+        }
+      });
+    }
+  }
+  res.html=svgWrap(W,H,svg+labs);
+  return res;
+}
+function chartTitle(m,dimX,dimS,mode){
+  const ml=METRICS[m].label, x=lc(DIMS[dimX].label), s=dimS?lc(DIMS[dimS].label):null;
+  if(mode==="pct" && s && !METRICS[m].ratio) return `${ml} por ${x}: distribuição por ${s} (%)`;
+  return `${ml} por ${x}${s?` e ${s}`:""}`;
+}
+
+/* --- combinado colunas + linha --- */
+function rCombo(p, R, W, dual){
+  const C1=cube(R,p.dimX,null,p.metric), C2=cube(R,p.dimX,null,p.metric2), xs=C1.xs;
+  const m1=METRICS[p.metric], m2=METRICS[p.metric2], f1=mFmt(p.metric), f2=mFmt(p.metric2);
+  const title=`${m1.label} e ${lc(m2.label)} por ${lc(DIMS[p.dimX].label)}${dual?" (2 eixos)":""}`;
+  const legend=[{c:"var(--s1)",t:m1.label+" (colunas"+(dual?", eixo esquerdo)":")")},{c:"var(--s2)",t:m2.label+" (linha"+(dual?", eixo direito)":")")}];
+  const model={title:"Tabela: "+title, subtitle:filterDesc(), cols:[{l:DIMS[p.dimX].label,f:"s"},{l:m1.label,f:f1,flag:m1.flag},{l:m2.label,f:f2,flag:m2.flag}], rows:xs.map(x=>[show(p.dimX,x),C1.tot[x],C2.tot[x]]), total:["Total",C1.grand,C2.grand]};
+  const res={title, legend, model};
+  if(dual) res.extra="dois eixos com escalas diferentes: compara a forma das séries, não as alturas";
+  else if(f1!==f2) res.warn="As duas métricas têm unidades diferentes. Com 1 eixo, a linha fica achatada; usa 2 eixos.";
+  if(!xs.length){ res.html='<div class="note">Sem dados.</div>'; return res; }
+  const v1=xs.map(x=>C1.tot[x]||0), v2=xs.map(x=>C2.tot[x]||0);
+  const top=(v,f)=> f==="pct"?1:niceMax(Math.max(...v,1)*1.08);
+  let max1=top(v1,f1), max2=dual?top(v2,f2):max1;
+  if(!dual){ max1=Math.max(max1, f2==="pct"&&f1==="pct"?1:top(v2,f2)); max2=max1; }
+  const labsX=xs.map(x=>String(show(p.dimX,x))), AX=xAxisLayout(labsX,(W-110)/xs.length);
+  const pl=Math.max(54,AX.plMin), pr=dual?54:14, pb=AX.pb, pt=22, H=270+pb, pw=W-pl-pr, ph=H-pb-pt, bw=pw/xs.length;
+  const Y1=v=>pt+ph-(v/max1)*ph, Y2=v=>pt+ph-(v/max2)*ph;
+  const tf=(f,v)=> f==="pct"? Math.round(v*100)+"%" : fmt(v);
+  let svg="", labs=""; const P=Placer();
+  for(let t=0;t<=4;t++){ const a=max1*t/4; svg+=`<line x1="${pl}" x2="${W-pr}" y1="${Y1(a)}" y2="${Y1(a)}" stroke="var(--grid)"/>`+T(pl-6,Y1(a)+4,tf(f1,a),{anchor:"end",fill:"var(--text3)"});
+    if(dual){ const b=max2*t/4; svg+=T(W-pr+6,Y2(b)+4,tf(f2,b),{fill:"var(--text3)"}); } }
+  if(dual){ svg+=`<rect x="${pl-50}" y="${pt-14}" width="8" height="8" rx="2" fill="var(--s1)"/><rect x="${W-pr+6}" y="${pt-14}" width="8" height="8" rx="2" fill="var(--s2)"/>`; }
+  const pts=[];
+  xs.forEach((x,i)=>{
+    const cx=pl+i*bw+bw/2, w=bw*0.6, v=v1[i], tipH=TIP(`<b>${esc(show(p.dimX,x))}</b><br>${m1.label}: <b>${fmtM(p.metric,C1.tot[x])}</b><br>${m2.label}: <b>${fmtM(p.metric2,C2.tot[x])}</b>`);
+    svg+=`<rect x="${cx-w/2}" y="${Y1(v)}" width="${w}" height="${Y1(0)-Y1(v)}" rx="3" fill="var(--s1)" style="cursor:pointer" ${tipH} ${FILT(p.dimX,x)}/>`;
+    svg+= AX.rot ? xRotLabel(cx,H-pb+12,labsX[i]) : T(cx,H-pb+16,labsX[i],{size:11.5,anchor:"middle",fill:"var(--text)"});
+    pts.push(C2.tot[x]==null?null:[cx,Y2(v2[i]),tipH]);
+    if(p.labels){ const t=fmtM(p.metric,C1.tot[x]), tw=textW(t,10.5); if(Y1(0)-Y1(v)>=16 && w>=tw+2){ labs+=T(cx,Y1(v)+13,t,{size:10.5,anchor:"middle",fill:"#fff"}); P.add({x1:cx-tw/2,x2:cx+tw/2,y1:Y1(v)+2,y2:Y1(v)+15}); } }
+  });
+  { let seg=[]; const flush=()=>{ if(seg.length>1) svg+=`<polyline fill="none" stroke="var(--s2)" stroke-width="2.5" points="${seg.map(q=>q[0]+","+q[1]).join(" ")}"/>`; seg=[]; };
+    pts.forEach(q=>{ if(q) seg.push(q); else flush(); }); flush(); }
+  const nulls=pts.filter(q=>!q).length; if(nulls) res.extra=(res.extra?res.extra+" · ":"")+`${nulls} ${nulls===1?"ponto":"pontos"} da linha sem valor (sem dados no período)`;
+  pts.forEach((q,i)=>{ if(!q) return; svg+=`<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2" ${q[2]}/>`; P.add({x1:q[0]-5,x2:q[0]+5,y1:q[1]-5,y2:q[1]+5}); });
+  if(p.labels) pts.forEach((q,i)=>{ if(!q) return; const t=fmtM(p.metric2,C2.tot[xs[i]]), tw=textW(t); for(const dy of [-9,16]){ const b={x1:q[0]-tw/2,x2:q[0]+tw/2,y1:q[1]+dy-10,y2:q[1]+dy+2}; if(b.y1>pt-6&&b.y2<H-pb&&P.tryAdd(b)){ labs+=T(q[0],q[1]+dy,t,{anchor:"middle",fill:"#8a3a10"}); break; } } });
+  res.html=svgWrap(W,H,svg+labs); return res;
+}
+
+/* --- pizza, rosca, rosca dupla --- */
+function foldSlices(items, maxN=8){
+  if(items.length<=maxN) return items;
+  const keep=items.slice().sort((a,b)=>b.v-a.v).slice(0,maxN-1), keepSet=new Set(keep.map(i=>i.k));
+  const rest=items.filter(i=>!keepSet.has(i.k));
+  return items.filter(i=>keepSet.has(i.k)).concat([{k:"Outros",t:`Outros (${rest.length})`,v:sum(rest.map(i=>i.v)),c:"var(--gray)"}]);
+}
+function rPie(p, R, W, inner){
+  const C=cube(R,p.dimX,null,p.metric), m=METRICS[p.metric];
+  const title=`${m.label} por ${lc(DIMS[p.dimX].label)}: peso de cada categoria`;
+  let items=C.xs.map(x=>({k:x,t:show(p.dimX,x),v:C.tot[x]||0,c:colorFor(p.dimX,x)})).filter(i=>i.v>0);
+  items=foldSlices(items);
+  const total=sum(items.map(i=>i.v));
+  const res={title, legend:[], model:{title:"Tabela: "+title, subtitle:filterDesc(), cols:[{l:DIMS[p.dimX].label,f:"s"},{l:m.label,f:"n",heat:true},{l:"% do total",f:"pct"}], rows:items.map(i=>[i.t,i.v,total?i.v/total:null]), total:["Total",total,1]}};
+  if(DIMS[p.dimX].rec && ["agregados","pessoas","criancas","menores","idosos"].includes(p.metric)) res.warn="O mesmo agregado conta em várias fatias (uma por mês ou estado): as percentagens são do total de contagens.";
+  if(!total){ res.html='<div class="note">Sem dados.</div>'; return res; }
+  const H=300, r=Math.min(130, (W*0.45)/2), cx=r+14, cy=H/2, r0=inner?r*0.56:0;
+  let a=-Math.PI/2, svg="", labs="";
+  items.forEach(i=>{ const a1=a+i.v/total*Math.PI*2, mid=(a+a1)/2, share=i.v/total;
+    const tipH=TIP(`<b>${esc(i.t)}</b><br>${m.label}: <b>${fmt(i.v)}</b><br>${pct(share)} do total`);
+    svg+=`<path d="${arcPath(cx,cy,r0,r,a,a1)}" fill="${i.c}" stroke="var(--surface)" stroke-width="2" style="cursor:pointer" ${tipH} ${i.k!=="Outros"?FILT(p.dimX,i.k):""}/>`;
+    const rl=inner?(r0+r)/2:r*0.62, ang=a1-a, room=ang*rl;
+    const t1=pct(share), t2=fmt(i.v);
+    if(room>textW(t1,10.5)+4 && (r-r0)>22){ const lx=cx+rl*Math.cos(mid), ly=cy+rl*Math.sin(mid);
+      if(p.labels && room>textW(t2,10.5)+4 && (r-r0)>30){ labs+=T(lx,ly-2,t2,{size:10.5,anchor:"middle",fill:inkOn(i.c),weight:600})+T(lx,ly+11,t1,{size:10,anchor:"middle",fill:inkOn(i.c)}); }
+      else labs+=T(lx,ly+4,t1,{size:10.5,anchor:"middle",fill:inkOn(i.c)}); }
+    a=a1; });
+  if(inner){ labs+=T(cx,cy-2,fmt(total),{size:20,anchor:"middle",fill:"var(--text)",weight:650})+T(cx,cy+16,"total",{size:11,anchor:"middle"}); }
+  // legenda com valores à direita
+  const lx=cx+r+28, rowH=Math.min(24,(H-20)/items.length);
+  items.forEach((i,k)=>{ const y=16+k*rowH+rowH/2;
+    labs+=`<rect x="${lx}" y="${y-6}" width="10" height="10" rx="3" fill="${i.c}"/>`+T(lx+16,y+3,String(i.t).slice(0,34),{size:12,fill:"var(--text)"})+T(W-8,y+3,`${fmt(i.v)} · ${pct(i.v/total)}`,{size:12,anchor:"end"}); });
+  res.html=svgWrap(W,H,svg+labs); return res;
+}
+function rSunburst(p, R, W){
+  if(!p.dimS) return rPie(p,R,W,true);
+  const C=cube(R,p.dimX,p.dimS,p.metric), m=METRICS[p.metric];
+  const title=`${m.label} por ${lc(DIMS[p.dimX].label)} (anel interior) e ${lc(DIMS[p.dimS].label)} (anel exterior)`;
+  const xs=C.xs.filter(x=>C.ss.some(s=>(C.get(x,s)||0)>0)), inn=xs.map(x=>({x,v:sum(C.ss.map(s=>C.get(x,s)||0))}));
+  const total=sum(inn.map(i=>i.v));
+  const rows=[]; xs.forEach(x=>C.ss.forEach(s=>{ const v=C.get(x,s)||0; if(v>0) rows.push([show(p.dimX,x),show(p.dimS,s),v,total?v/total:null, inn.find(i=>i.x===x).v? v/inn.find(i=>i.x===x).v:null]); }));
+  const legend=[{head:true,t:DIMS[p.dimX].label+":"}].concat(xs.map(x=>({c:colorFor(p.dimX,x),t:show(p.dimX,x)}))).concat([{head:true,t:DIMS[p.dimS].label+":"}]).concat(C.ss.map(s=>({c:colorFor(p.dimS,s),t:show(p.dimS,s)})));
+  const res={title, legend, model:{title:"Tabela: "+title, subtitle:filterDesc(), cols:[{l:DIMS[p.dimX].label,f:"s"},{l:DIMS[p.dimS].label,f:"s"},{l:m.label,f:"n",heat:true},{l:"% do total",f:"pct"},{l:"% dentro do anel interior",f:"pct"}], rows, total:["Total","",total,1,null]}};
+  if(!total){ res.html='<div class="note">Sem dados.</div>'; return res; }
+  const H=320, r2=Math.min(148,(W*0.5)/2), r1=r2*0.62, r0=r2*0.3, cx=W/2, cy=H/2;
+  let a=-Math.PI/2, svg="", labs="";
+  inn.forEach(({x,v})=>{
+    const a1=a+v/total*Math.PI*2, cIn=colorFor(p.dimX,x);
+    svg+=`<path d="${arcPath(cx,cy,r0,r1,a,a1)}" fill="${cIn}" stroke="var(--surface)" stroke-width="2" style="cursor:pointer" ${TIP(`<b>${esc(show(p.dimX,x))}</b><br>${m.label}: <b>${fmt(v)}</b><br>${pct(v/total)} do total`)} ${FILT(p.dimX,x)}/>`;
+    const mid=(a+a1)/2, rl=(r0+r1)/2, t=pct(v/total); if((a1-a)*rl>textW(t,10.5)+4){ labs+=T(cx+rl*Math.cos(mid),cy+rl*Math.sin(mid)+4,t,{size:10.5,anchor:"middle",fill:inkOn(cIn)}); }
+    let b=a; C.ss.forEach(s=>{ const vs=C.get(x,s)||0; if(!vs) return; const b1=b+vs/total*Math.PI*2, cO=colorFor(p.dimS,s);
+      svg+=`<path d="${arcPath(cx,cy,r1+2,r2,b,b1)}" fill="${cO}" stroke="var(--surface)" stroke-width="1.5" ${TIP(`<b>${esc(show(p.dimX,x))}</b> · ${esc(show(p.dimS,s))}<br>${m.label}: <b>${fmt(vs)}</b><br>${pct(vs/v)} de ${esc(show(p.dimX,x))}`)}/>`;
+      const mm=(b+b1)/2, rr=(r1+r2)/2, tt=p.labels?fmt(vs):pct(vs/v); if((b1-b)*rr>textW(tt,10)+4) labs+=T(cx+rr*Math.cos(mm),cy+rr*Math.sin(mm)+4,tt,{size:10,anchor:"middle",fill:inkOn(cO)});
+      b=b1; });
+    a=a1; });
+  labs+=T(cx,cy-2,fmt(total),{size:17,anchor:"middle",fill:"var(--text)",weight:650})+T(cx,cy+14,"total",{size:10.5,anchor:"middle"});
+  res.extra="anel exterior: % dentro de cada categoria do anel interior"+(p.labels?" (valores absolutos)":"");
+  res.html=svgWrap(W,H,svg+labs); return res;
+}
+
+/* --- heatmap --- */
+function rHeat(p, R, W){
+  const dimS=p.dimS||"mes", C=cube(R,p.dimX,dimS,p.metric), {xs,ss}=C, m=METRICS[p.metric], f=mFmt(p.metric);
+  const title=`${m.label} por ${lc(DIMS[p.dimX].label)} e ${lc(DIMS[dimS].label)}`;
+  const vals=[]; xs.forEach(x=>ss.forEach(s=>{const v=C.get(x,s); if(v!=null) vals.push(v);}));
+  const lo=f==="pct"?0:0, hi=f==="pct"?1:Math.max(...vals,1);
+  const res={title, legend:[{grad:true,lo:f==="pct"?"0%":"0",hi:f==="pct"?"100%":fmt(hi)}], model:cubeModel(C,{dimX:p.dimX,dimS,metric:p.metric,mode:"grouped"},"Tabela: "+title,filterDesc())};
+  res.model.cols.forEach((c,i)=>{ if(i>0&&!c.flag) c.heat=true; });
+  if(!xs.length){ res.html='<div class="note">Sem dados.</div>'; return res; }
+  const lw=Math.min(230,Math.max(80,...xs.map(x=>textW(show(p.dimX,x),12)+12))), cw=Math.max(18,(W-lw-6)/ss.length), ch=26, top=44;
+  const rotTop = ss.some(s=>textW(show(dimS,s),11)>cw-4);
+  const H=top+xs.length*(ch+2)+6;
+  let svg="";
+  ss.forEach((s,j)=>{ const cx=lw+j*cw+cw/2; svg+= rotTop? `<text transform="translate(${cx},${top-6}) rotate(-35)" font-size="10.5" fill="var(--text2)">${esc(String(show(dimS,s)).slice(0,16))}</text>` : T(cx,top-8,show(dimS,s),{anchor:"middle",size:11}); });
+  xs.forEach((x,i)=>{ const y=top+i*(ch+2);
+    svg+=T(lw-8,y+ch/2+4,show(p.dimX,x),{size:12,anchor:"end",fill:"var(--text)",pe:"all",extra:` style="cursor:pointer" ${FILT(p.dimX,x)}`});
+    ss.forEach((s,j)=>{ const v=C.get(x,s), cx=lw+j*cw;
+      if(v==null){ svg+=`<rect x="${cx+1}" y="${y}" width="${cw-2}" height="${ch}" rx="3" fill="#f3f3f0" ${TIP(`<b>${esc(show(p.dimX,x))}</b> · ${esc(show(dimS,s))}<br>sem dados`)}/>`; return; }
+      const t=(v-lo)/((hi-lo)||1), fill=seqColor(t);
+      svg+=`<rect x="${cx+1}" y="${y}" width="${cw-2}" height="${ch}" rx="3" fill="${fill}" ${TIP(`<b>${esc(show(p.dimX,x))}</b> · ${esc(show(dimS,s))}<br>${m.label}: <b>${fmtM(p.metric,v)}</b>`)}/>`;
+      const lab=fmtM(p.metric,v); if(p.labels!==false && textW(lab,10.5)<cw-4) svg+=T(cx+cw/2,y+ch/2+4,lab,{size:10.5,anchor:"middle",fill:seqInk(t)});
+    }); });
+  res.html=svgWrap(W,H,svg); return res;
+}
+
+/* --- treemap --- */
+function rTree(p, R, W){
+  const C=cube(R,p.dimX,p.dimS||null,p.metric), m=METRICS[p.metric];
+  const title=`${m.label} por ${lc(DIMS[p.dimX].label)}${p.dimS?` e ${lc(DIMS[p.dimS].label)}`:""}: peso relativo`;
+  const total=sum(C.xs.map(x=>C.tot[x]||0)), H=340;
+  const parents=squarify(C.xs.map(x=>({k:x,v:p.dimS?sum(C.ss.map(s=>C.get(x,s)||0)):(C.tot[x]||0)})),0,0,W,H);
+  let svg="", labs="";
+  const rows=[];
+  parents.forEach(pr=>{
+    const x=pr.k, pc=colorFor(p.dimX,x);
+    if(!p.dimS){
+      svg+=`<rect x="${pr.x+1}" y="${pr.y+1}" width="${Math.max(0,pr.w-2)}" height="${Math.max(0,pr.h-2)}" rx="4" fill="${pc}" style="cursor:pointer" ${TIP(`<b>${esc(show(p.dimX,x))}</b><br>${m.label}: <b>${fmt(pr.v)}</b><br>${pct(pr.v/total)} do total`)} ${FILT(p.dimX,x)}/>`;
+      const n=String(show(p.dimX,x)), v=`${fmt(pr.v)} · ${pct(pr.v/total)}`;
+      if(pr.w>textW(n,12)+10 && pr.h>36){ labs+=T(pr.x+8,pr.y+18,n,{size:12,fill:inkOn(pc),weight:600}); if(pr.w>textW(v,11)+10) labs+=T(pr.x+8,pr.y+33,v,{size:11,fill:inkOn(pc)}); }
+      rows.push([show(p.dimX,x),"",pr.v,pr.v/total]);
+    } else {
+      const head=pr.h>40&&pr.w>60?17:0;
+      svg+=`<rect x="${pr.x+1}" y="${pr.y+1}" width="${Math.max(0,pr.w-2)}" height="${Math.max(0,pr.h-2)}" rx="4" fill="#f0f0ec"/>`;
+      if(head){ const n=`${show(p.dimX,x)} · ${fmt(pr.v)}`; labs+=T(pr.x+6,pr.y+13,n.length*6.2>pr.w-10?String(show(p.dimX,x)).slice(0,Math.floor((pr.w-10)/6.5)):n,{size:11,fill:"var(--text)",weight:600}); }
+      const kids=squarify(C.ss.map(s=>({k:s,v:C.get(x,s)||0})),pr.x+3,pr.y+3+head,pr.w-6,pr.h-6-head);
+      kids.forEach(k=>{ const c=colorFor(p.dimS,k.k);
+        svg+=`<rect x="${k.x+1}" y="${k.y+1}" width="${Math.max(0,k.w-2)}" height="${Math.max(0,k.h-2)}" rx="3" fill="${c}" style="cursor:pointer" ${TIP(`<b>${esc(show(p.dimX,x))}</b> · ${esc(show(p.dimS,k.k))}<br>${m.label}: <b>${fmt(k.v)}</b><br>${pct(k.v/pr.v)} de ${esc(show(p.dimX,x))}`)} ${FILT(p.dimX,x)}/>`;
+        const t=p.labels?fmt(k.v):pct(k.v/pr.v); if(k.w>textW(t,10.5)+6 && k.h>16) labs+=T(k.x+k.w/2,k.y+k.h/2+4,t,{size:10.5,anchor:"middle",fill:inkOn(c)});
+        rows.push([show(p.dimX,x),show(p.dimS,k.k),k.v,k.v/total]); });
+    }
+  });
+  const res={title, legend: p.dimS? legendItems(p.dimS,C.ss) : [], model:{title:"Tabela: "+title, subtitle:filterDesc(), cols:[{l:DIMS[p.dimX].label,f:"s"},{l:p.dimS?DIMS[p.dimS].label:"",f:"s"},{l:m.label,f:"n",heat:true},{l:"% do total",f:"pct"}], rows, total:["Total","",total,1]}};
+  if(!p.dimS){ res.model.cols.splice(1,1); res.model.rows.forEach(r=>r.splice(1,1)); res.model.total.splice(1,1); }
+  if(p.dimS) res.extra="valores dentro dos retângulos: % de cada grupo"+(p.labels?" (valores absolutos com Valores ligado)":"");
+  res.html=total?svgWrap(W,H,svg+labs):'<div class="note">Sem dados.</div>'; return res;
+}
+
+/* --- dispersão e bolhas --- */
+function rScatter(p, R, W, bubble){
+  const H=340, pl=56, pb=42, pt=14, pr=18, pw=W-pl-pr, ph=H-pt-pb;
+  let pts=[], xl, yl, xf, yf, title, model, legend=[], extra="";
+  if(p.unit==="categoria"){
+    const C1=cube(R,p.dimX,null,p.metric), C2=cube(R,p.dimX,null,p.metric2), C3=bubble?cube(R,p.dimX,null,p.metric3):null;
+    xl=METRICS[p.metric].label; yl=METRICS[p.metric2].label; xf=mFmt(p.metric); yf=mFmt(p.metric2);
+    pts=C1.xs.filter(x=>C1.tot[x]!=null&&C2.tot[x]!=null).map(x=>({k:x,lab:show(p.dimX,x),x:C1.tot[x],y:C2.tot[x],s:bubble?C3.tot[x]:null,c:colorFor(p.dimX,x)}));
+    title=`${yl} vs ${lc(xl)} por ${lc(DIMS[p.dimX].label)}${bubble?` (bolha: ${lc(METRICS[p.metric3].label)})`:""}`;
+    model={title:"Tabela: "+title, subtitle:filterDesc(), cols:[{l:DIMS[p.dimX].label,f:"s"},{l:xl,f:xf,flag:METRICS[p.metric].flag},{l:yl,f:yf,flag:METRICS[p.metric2].flag}].concat(bubble?[{l:METRICS[p.metric3].label,f:mFmt(p.metric3)}]:[]), rows:pts.map(q=>[q.lab,q.x,q.y].concat(bubble?[q.s]:[]))};
+  } else {
+    const S=aStats(R), vx=AVARS[p.xv], vy=AVARS[p.yv], vs=AVARS[p.sv];
+    xl=vx.label; yl=vy.label; xf=vx.f||"n"; yf=vy.f||"n";
+    const all=S.map(s=>({s,x:vx.get(s),y:vy.get(s),z:bubble?vs.get(s):null}));
+    const ok=all.filter(q=>q.x!=null&&q.y!=null&&(!bubble||q.z!=null));
+    const jit=(v,disc,id,salt)=> disc ? v+(hashU(id+salt)-0.5)*0.5 : v;
+    pts=ok.map(q=>({k:q.s.a.id,lab:q.s.a.id,x:jit(q.x,vx.disc,q.s.a.id,"x"),y:jit(q.y,vy.disc,q.s.a.id,"y"),rx:q.x,ry:q.y,s:q.z,c:p.dimS?colorFor(p.dimS,DIMS[p.dimS].get(q.s.a)):"var(--s1)",cat:p.dimS?DIMS[p.dimS].get(q.s.a):null}));
+    title=`${yl} vs ${lc(xl)}, um ponto por agregado${bubble?` (bolha: ${lc(vs.label)})`:""}`;
+    const r=pearson(ok.map(q=>q.x),ok.map(q=>q.y));
+    extra=`${ok.length} de ${S.length} agregados com valores`+(r!=null?` · correlação de Pearson r = ${r.toLocaleString("pt-PT",{maximumFractionDigits:2})}`:"")+((vx.disc||vy.disc)?" · pontos afastados até ±0,25 para não se sobreporem":"");
+    if(p.dimS){ const cats=DIMS[p.dimS].order.filter(c=>pts.some(q=>q.cat===c)); legend=legendItems(p.dimS,cats); if(cats.length===1) legend=[{c:colorFor(p.dimS,cats[0]),t:show(p.dimS,cats[0])}]; }
+    model={title:"Tabela: "+title, subtitle:filterDesc(), cols:[{l:"Código",f:"s"},{l:xl,f:xf},{l:yl,f:yf}].concat(bubble?[{l:vs.label,f:vs.f||"n"}]:[]).concat(p.dimS?[{l:DIMS[p.dimS].label,f:"s"}]:[]), rows:pts.map(q=>[q.lab,q.rx,q.ry].concat(bubble?[q.s]:[]).concat(p.dimS?[show(p.dimS,q.cat)]:[]))};
+  }
+  const res={title, legend, model, extra};
+  if(!pts.length){ res.html='<div class="note">Sem pontos com valores nos dois eixos.</div>'; return res; }
+  const [x0,x1]=axisRange(pts.map(q=>q.x),xf), [y0,y1]=axisRange(pts.map(q=>q.y),yf);
+  const X=v=>pl+(v-x0)/(x1-x0)*pw, Y=v=>pt+ph-(v-y0)/(y1-y0)*ph;
+  const smax=bubble?Math.max(...pts.map(q=>q.s||0),1):1, rad=q=> bubble? 3+Math.sqrt((q.s||0)/smax)*(p.unit==="categoria"?26:14) : (p.unit==="categoria"?6:4.5);
+  const tf=(f,v)=>f==="pct"?Math.round(v*100)+"%":fmt(v);
+  let svg="", labs=""; const P=Placer();
+  for(let t=0;t<=4;t++){ const vx=x0+(x1-x0)*t/4, vy=y0+(y1-y0)*t/4;
+    svg+=`<line x1="${X(vx)}" x2="${X(vx)}" y1="${pt}" y2="${pt+ph}" stroke="var(--grid)"/>`+T(X(vx),H-pb+16,tf(xf,vx),{anchor:"middle",fill:"var(--text3)"});
+    svg+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(vy)}" y2="${Y(vy)}" stroke="var(--grid)"/>`+T(pl-6,Y(vy)+4,tf(yf,vy),{anchor:"end",fill:"var(--text3)"}); }
+  svg+=T(pl+pw/2,H-6,xl,{anchor:"middle",size:11.5,fill:"var(--text)"})+`<text transform="translate(13,${pt+ph/2}) rotate(-90)" font-size="11.5" text-anchor="middle" fill="var(--text)">${esc(yl)}</text>`;
+  pts.slice().sort((a,b)=>(b.s||0)-(a.s||0)).forEach(q=>{
+    const rr=rad(q), cx=X(q.x), cy=Y(q.y);
+    const tipH=TIP(`<b>${esc(q.lab)}</b><br>${esc(xl)}: <b>${fmtF(xf,q.rx??q.x)}</b><br>${esc(yl)}: <b>${fmtF(yf,q.ry??q.y)}</b>`+(bubble?`<br>Tamanho: <b>${fmt(q.s)}</b>`:"")+(q.cat!=null?`<br>${esc(show(p.dimS,q.cat))}`:""));
+    svg+=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${q.c}" fill-opacity="${bubble?0.55:0.75}" stroke="var(--surface)" stroke-width="1.5" style="cursor:pointer" ${tipH} ${p.unit==="categoria"?FILT(p.dimX,q.k):""}/>`;
+    P.add({x1:cx-rr*0.5,x2:cx+rr*0.5,y1:cy-rr*0.5,y2:cy+rr*0.5});
+  });
+  if(p.unit==="categoria" || p.labels) pts.forEach(q=>{ const rr=rad(q), cx=X(q.x), cy=Y(q.y), t=String(q.lab).slice(0,24), tw=textW(t,10.5);
+    for(const [dx,dy,an] of [[rr+3,4,"start"],[-rr-3,4,"end"],[0,-rr-4,"middle"],[0,rr+12,"middle"]]){
+      const bx= an==="start"?cx+dx : an==="end"?cx+dx-tw : cx-tw/2; const b={x1:bx,x2:bx+tw,y1:cy+dy-10,y2:cy+dy+2};
+      if(b.x1>=pl&&b.x2<=W&&b.y1>=0&&b.y2<=pt+ph&&P.tryAdd(b)){ labs+=T(cx+dx,cy+dy,t,{size:10.5,anchor:an,fill:"var(--text)"}); break; } } });
+  res.html=svgWrap(W,H,svg+labs); return res;
+}
+
+/* --- caixa de bigodes --- */
+function rBox(p, R, W){
+  const v=AVARS[p.numvar], f=v.f||"n", d=DIMS[p.dimX];
+  const S=aStats(R), groups=new Map();
+  S.forEach(s=>{ const val=v.get(s); if(val==null) return; const g=d.get(s.a); if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(val); });
+  const gs=d.order.filter(g=>groups.has(g)).map(g=>{ const a=groups.get(g).slice().sort((x,y)=>x-y); const q1=quant(a,.25),q3=quant(a,.75),iqr=q3-q1;
+    const lo=a.find(x=>x>=q1-1.5*iqr), hi=[...a].reverse().find(x=>x<=q3+1.5*iqr);
+    return {g,a,n:a.length,min:a[0],q1,med:quant(a,.5),q3,max:a[a.length-1],mean:sum(a)/a.length,lo,hi,out:a.filter(x=>x<lo||x>hi)}; });
+  const title=`Distribuição de ${lc(v.label)} por ${lc(d.label)}`;
+  const model={title:"Tabela: "+title, subtitle:filterDesc(), cols:[{l:d.label,f:"s"},{l:"N agregados",f:"n"},{l:"Mínimo",f},{l:"Quartil 1",f},{l:"Mediana",f},{l:"Média",f:f==="pct"?"pct":"dec"},{l:"Quartil 3",f},{l:"Máximo",f}], rows:gs.map(q=>[show(p.dimX,q.g),q.n,q.min,q.q1,q.med,q.mean,q.q3,q.max])};
+  const res={title, legend:[], model, extra:"caixa = quartis 1 a 3 · traço = mediana · losango = média · bigodes até 1,5× a amplitude interquartil · pontos = valores fora disso"};
+  if(!gs.length){ res.html='<div class="note">Sem dados.</div>'; return res; }
+  const lw=Math.min(230,Math.max(90,...gs.map(q=>textW(show(p.dimX,q.g)+` (n=${q.n})`,12)))), rowH=34, H=gs.length*rowH+34, pw=W-lw-20;
+  const [x0,x1]=axisRange(gs.flatMap(q=>[q.min,q.max]),f); const X=v=>lw+(v-x0)/((x1-x0)||1)*pw;
+  const tf=v=>f==="pct"?Math.round(v*100)+"%":fmt(v);
+  let svg="";
+  for(let t=0;t<=4;t++){ const vv=x0+(x1-x0)*t/4; svg+=`<line x1="${X(vv)}" x2="${X(vv)}" y1="0" y2="${H-22}" stroke="var(--grid)"/>`+T(X(vv),H-6,tf(vv),{anchor:"middle",fill:"var(--text3)"}); }
+  gs.forEach((q,i)=>{ const y=i*rowH+rowH/2+4, c=colorFor(p.dimX,q.g);
+    svg+=T(lw-8,y+4,`${show(p.dimX,q.g)} (n=${q.n})`,{size:12,anchor:"end",fill:"var(--text)",pe:"all",extra:` style="cursor:pointer" ${FILT(p.dimX,q.g)}`});
+    const tipH=TIP(`<b>${esc(show(p.dimX,q.g))}</b> (n=${q.n})<br>Mín ${fmtF(f,q.min)} · Q1 ${fmtF(f,q.q1)}<br>Mediana <b>${fmtF(f,q.med)}</b> · Média ${f==="pct"?pct(q.mean):fmt(q.mean)}<br>Q3 ${fmtF(f,q.q3)} · Máx ${fmtF(f,q.max)}`);
+    svg+=`<line x1="${X(q.lo)}" x2="${X(q.hi)}" y1="${y}" y2="${y}" stroke="var(--text3)" stroke-width="1.5"/><line x1="${X(q.lo)}" x2="${X(q.lo)}" y1="${y-6}" y2="${y+6}" stroke="var(--text3)" stroke-width="1.5"/><line x1="${X(q.hi)}" x2="${X(q.hi)}" y1="${y-6}" y2="${y+6}" stroke="var(--text3)" stroke-width="1.5"/>`;
+    svg+=`<rect x="${X(q.q1)}" y="${y-10}" width="${Math.max(2,X(q.q3)-X(q.q1))}" height="20" rx="3" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.5" ${tipH}/>`;
+    svg+=`<line x1="${X(q.med)}" x2="${X(q.med)}" y1="${y-10}" y2="${y+10}" stroke="var(--text)" stroke-width="2.5" ${tipH}/>`;
+    svg+=`<path d="M${X(q.mean)},${y-5}l5,5l-5,5l-5,-5Z" fill="var(--surface)" stroke="var(--text)" stroke-width="1.2" ${tipH}/>`;
+    q.out.forEach(o=>svg+=`<circle cx="${X(o)}" cy="${y}" r="3" fill="none" stroke="${c}" stroke-width="1.5"/>`);
+    if(p.labels) svg+=T(X(q.med),y-13,fmtF(f,q.med),{size:10.5,anchor:"middle"});
+  });
+  res.html=svgWrap(W,H,svg); return res;
+}
+
+/* --- Pareto --- */
+function rPareto(p, R, W){
+  let items, lab, title, unitTxt;
+  if(p.unit==="categoria"){
+    const C=cube(R,p.dimX,null,p.metric); lab=METRICS[p.metric].label; unitTxt="categorias";
+    items=C.xs.map(x=>({k:x,t:show(p.dimX,x),v:C.tot[x]||0}));
+    title=`Concentração de ${lc(lab)} por ${lc(DIMS[p.dimX].label)} (Pareto)`;
+  } else {
+    const v=AVARS[p.numvar]; lab=v.label; unitTxt="agregados";
+    items=aStats(R).map(s=>({k:s.a.id,t:s.a.id,v:v.get(s)||0}));
+    title=`Concentração de ${lc(lab)} nos agregados (Pareto)`;
+  }
+  items.sort((a,b)=>b.v-a.v); const total=sum(items.map(i=>i.v)); let acc=0;
+  items.forEach(i=>{ acc+=i.v; i.cum=total?acc/total:0; });
+  const k80=items.findIndex(i=>i.cum>=0.8)+1;
+  const res={title, legend:[{c:"var(--s1)",t:lab+" (colunas, eixo esquerdo)"},{c:"var(--s2)",t:"% acumulada (linha, eixo direito)"}],
+    model:{title:"Tabela: "+title, subtitle:filterDesc(), cols:[{l:"Posição",f:"n"},{l:p.unit==="categoria"?DIMS[p.dimX].label:"Código",f:"s"},{l:lab,f:"n",heat:true},{l:"% do total",f:"pct"},{l:"% acumulada",f:"pct"}], rows:items.map((i,n)=>[n+1,i.t,i.v,total?i.v/total:null,i.cum]), total:["","Total",total,1,null]}};
+  if(!total){ res.html='<div class="note">Total zero para estes filtros.</div>'; return res; }
+  const nz=items.filter(i=>i.v>0).length;
+  res.extra=`${k80} de ${items.length} ${unitTxt} (${pct(k80/items.length)}) concentram 80% do total · ${items.length-nz} com valor zero`;
+  const H=300, pl=50, pr=46, pt=14, pb=p.unit==="categoria"?60:26, pw=W-pl-pr, ph=H-pt-pb, bw=pw/items.length;
+  const max=niceMax(items[0].v*1.05), Y=v=>pt+ph-v/max*ph, Yc=c=>pt+ph-c*ph;
+  let svg="";
+  for(let t=0;t<=4;t++){ svg+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(max*t/4)}" y2="${Y(max*t/4)}" stroke="var(--grid)"/>`+T(pl-6,Y(max*t/4)+4,fmt(max*t/4),{anchor:"end",fill:"var(--text3)"})+T(W-pr+6,Yc(t/4)+4,(t*25)+"%",{fill:"var(--text3)"}); }
+  svg+=`<line x1="${pl}" x2="${W-pr}" y1="${Yc(0.8)}" y2="${Yc(0.8)}" stroke="var(--s2)" stroke-dasharray="4 4" stroke-width="1"/>`+T(pl+4,Yc(0.8)-4,"80%",{size:10.5,fill:"#8a3a10"});
+  svg+=`<line x1="${pl+k80*bw}" x2="${pl+k80*bw}" y1="${pt}" y2="${pt+ph}" stroke="var(--text3)" stroke-dasharray="3 3"/>`;
+  items.forEach((i,n)=>{ const x=pl+n*bw, tipH=TIP(`<b>${esc(i.t)}</b><br>${esc(lab)}: <b>${fmt(i.v)}</b><br>Acumulado: ${pct(i.cum)}`);
+    svg+=`<rect x="${x+(bw>4?0.5:0)}" y="${Y(i.v)}" width="${Math.max(0.6,bw-(bw>4?1:0))}" height="${Y(0)-Y(i.v)}" fill="var(--s1)" ${tipH} ${p.unit==="categoria"?FILT(p.dimX,i.k):""}/>`;
+    if(p.unit==="categoria") svg+=`<text transform="translate(${x+bw/2},${H-pb+12}) rotate(-30)" font-size="10.5" text-anchor="end" fill="var(--text)">${esc(String(i.t).slice(0,20))}</text>`; });
+  svg+=`<polyline fill="none" stroke="var(--s2)" stroke-width="2" points="${items.map((i,n)=>(pl+n*bw+bw/2)+","+Yc(i.cum)).join(" ")}"/>`;
+  if(p.unit!=="categoria") svg+=T(pl+pw/2,H-6,`${items.length} agregados ordenados do maior para o menor`,{anchor:"middle",fill:"var(--text3)"});
+  res.html=svgWrap(W,H,svg); return res;
+}
+
+/* --- Sankey: percurso mês a mês --- */
+function rSankey(p, R, W){
+  const RA=recs(true); // ignora o filtro de meses: os meses vêm do próprio painel
+  let iA=MESES.indexOf(p.mesA), iB=MESES.indexOf(p.mesB); if(iA>iB) [iA,iB]=[iB,iA];
+  let ms=MESES.slice(iA,iB+1), capped=false; if(ms.length>7){ ms=ms.slice(0,7); capped=true; }
+  const byA=new Map(); RA.forEach(r=>{ if(!byA.has(r.a.id)) byA.set(r.a.id,{a:r.a,st:{}}); byA.get(r.a.id).st[r.mes]=r.st; });
+  const wOf = a => p.metric==="pessoas" ? a.dimensao : 1, ml = p.metric==="pessoas"?"pessoas":"agregados";
+  const title=`Percurso dos ${ml} entre ${ML[ms[0]]} e ${ML[ms[ms.length-1]]}: estado da entrega mês a mês`;
+  const nodes=ms.map(m=>{ const c={}; STATUS.forEach(s=>c[s]=0); byA.forEach(o=>c[o.st[m]]+=wOf(o.a)); return c; });
+  const links=[]; for(let i=0;i<ms.length-1;i++){ const c={}; byA.forEach(o=>{ const k=o.st[ms[i]]+"\u0001"+o.st[ms[i+1]]; c[k]=(c[k]||0)+wOf(o.a); }); links.push(c); }
+  const rows=[]; links.forEach((c,i)=>STATUS.forEach(a=>STATUS.forEach(b=>{ const v=c[a+"\u0001"+b]; if(v) rows.push([ML[ms[i]],a,ML[ms[i+1]],b,v]); })));
+  const total=sum(Object.values(nodes[0]));
+  const res={title, legend:legendItems("st",STATUS), model:{title:"Tabela: "+title, subtitle:filterDesc().replace(/^[^·]+· ?/,"")+" · meses do painel", cols:[{l:"Mês de origem",f:"s"},{l:"Estado",f:"s"},{l:"Mês seguinte",f:"s"},{l:"Estado",f:"s"},{l:"N "+ml,f:"n",heat:true}], rows}};
+  const ex=[]; if(capped) ex.push("limitado a 7 meses");
+  if(ms.length>1){ const a=ms[0], b=ms[ms.length-1]; let e=0,k=0; byA.forEach(o=>{ if(o.st[a]==="Entregue"||o.st[a]==="Sem saco"){ e+=wOf(o.a); if(o.st[b]==="Entregue"||o.st[b]==="Sem saco") k+=wOf(o.a);} });
+    if(e) ex.push(`dos ${fmt(e)} ${ml} servidos em ${ML[a]}, ${fmt(k)} (${pct(k/e)}) foram servidos em ${ML[b]}`); }
+  ex.push("ignora o filtro de meses do topo; respeita os outros filtros");
+  res.extra=ex.join(" · ");
+  if(!total||ms.length<2){ res.html='<div class="note">Escolhe pelo menos 2 meses com dados.</div>'; return res; }
+  const H=340, pt=26, pb=10, nw=12, gap=8, lp=8, usable=H-pt-pb-gap*(STATUS.length-1), sc=usable/total;
+  const colX=i=> lp + i*((W-lp*2-nw-90)/(ms.length-1));
+  const pos=nodes.map((c,i)=>{ let y=pt; const o={}; STATUS.forEach(s=>{ o[s]={y, h:c[s]*sc}; y+=c[s]*sc+(c[s]?gap:0); }); return o; });
+  let svg="", labs="";
+  ms.forEach((m,i)=>{ labs+=T(colX(i)+nw/2,14,ML[m],{size:11.5,anchor:i===0?"start":i===ms.length-1?"end":"middle",fill:"var(--text)",weight:600}); });
+  links.forEach((c,i)=>{ const outY={}, inY={}; STATUS.forEach(s=>{outY[s]=pos[i][s].y; inY[s]=pos[i+1][s].y;});
+    STATUS.forEach(a=>STATUS.forEach(b=>{ const v=c[a+"\u0001"+b]; if(!v) return; const h=v*sc, x0=colX(i)+nw, x1=colX(i+1), xm=(x0+x1)/2, ya=outY[a], yb=inY[b];
+      svg+=`<path d="M${x0},${ya}C${xm},${ya} ${xm},${yb} ${x1},${yb}L${x1},${yb+h}C${xm},${yb+h} ${xm},${ya+h} ${x0},${ya+h}Z" fill="${STCOL[a]}" fill-opacity="0.38" ${TIP(`<b>${ML[ms[i]]}: ${a}</b> → <b>${ML[ms[i+1]]}: ${b}</b><br>${fmt(v)} ${ml} (${pct(v/(nodes[i][a]||1))} de ${a})`)}/>`;
+      outY[a]+=h; inY[b]+=h; })); });
+  ms.forEach((m,i)=>STATUS.forEach(s=>{ const q=pos[i][s]; if(!q.h) return;
+    svg+=`<rect x="${colX(i)}" y="${q.y}" width="${nw}" height="${Math.max(1,q.h)}" rx="2" fill="${STCOL[s]}" ${TIP(`<b>${ML[m]}: ${s}</b><br>${fmt(nodes[i][s])} ${ml}`)}/>`;
+    if(q.h>=12){ const t=`${p.labels?s+" ":""}${fmt(nodes[i][s])}`; labs+=T(colX(i)+nw+4,q.y+q.h/2+4,t,{size:10.5,fill:"var(--text)"}); } }));
+  res.html=svgWrap(W,H,svg+labs); return res;
+}
+
+/* --- pequenos múltiplos --- */
+function rSmall(p, R, W){
+  const d=DIMS[p.dimX], m=METRICS[p.metric], ms=MESES.slice(mesIni,mesFim+1);
+  const C=cube(R,p.dimX,"mes",p.metric); let cats=C.xs; const more=cats.length>12; if(more) cats=cats.slice(0,12);
+  const title=`${m.label} por mês, um painel por ${lc(d.label)}`;
+  const isPct=mFmt(p.metric)==="pct", vals=cats.flatMap(x=>ms.map(mm=>C.get(x,mm)||0)), max=isPct?1:niceMax(Math.max(...vals,1)*1.1);
+  const ncol=Math.max(1,Math.floor(W/230)), cw=W/ncol, chH=120, nrow=Math.ceil(cats.length/ncol), H=nrow*(chH+34);
+  let svg="";
+  cats.forEach((x,k)=>{ const ox=(k%ncol)*cw, oy=Math.floor(k/ncol)*(chH+34), pl=ox+30, pw=cw-42, top=oy+24, bw=pw/ms.length, Y=v=>top+chH-(v/max)*chH;
+    const t=isPct? pct(C.tot[x]) : fmtM(p.metric,C.tot[x]);
+    svg+=T(ox+4,oy+14,String(show(p.dimX,x)).slice(0,30),{size:12,fill:"var(--text)",weight:600,pe:"all",extra:` style="cursor:pointer" ${FILT(p.dimX,x)}`})+T(ox+cw-12,oy+14,t,{size:11,anchor:"end"});
+    svg+=`<line x1="${pl}" x2="${pl+pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--axis)"/><line x1="${pl}" x2="${pl+pw}" y1="${Y(max)}" y2="${Y(max)}" stroke="var(--grid)"/>`+T(pl-4,Y(max)+4,isPct?"100%":fmt(max),{size:9.5,anchor:"end",fill:"var(--text3)"})+T(pl-4,Y(0)+3,"0",{size:9.5,anchor:"end",fill:"var(--text3)"});
+    ms.forEach((mm,i)=>{ const v=C.get(x,mm), vv=v||0, h=Y(0)-Y(vv);
+      svg+=`<rect x="${pl+i*bw+bw*0.15}" y="${Y(vv)}" width="${bw*0.7}" height="${Math.max(0,h)}" rx="2" fill="${colorFor(p.dimX,x)}" ${TIP(`<b>${esc(show(p.dimX,x))}</b> · ${ML[mm]}<br>${m.label}: <b>${fmtM(p.metric,v)}</b>`)}/>`;
+      if(p.labels && vv && bw>=textW(fmtM(p.metric,v),9)) svg+=T(pl+i*bw+bw/2,Y(vv)-3,fmtM(p.metric,v),{size:9,anchor:"middle"});
+      if(i===0||i===ms.length-1) svg+=T(pl+i*bw+bw/2,Y(0)+12,ML[mm],{size:9.5,anchor:"middle",fill:"var(--text3)"}); }); });
+  const res={title, legend:[], model:cubeModel(C,{dimX:p.dimX,dimS:"mes",metric:p.metric,mode:"grouped"},"Tabela: "+title,filterDesc()), extra:"todos os painéis na mesma escala"+(more?" · mostradas as primeiras 12 categorias":"")};
+  res.html=cats.length?svgWrap(W,H,svg):'<div class="note">Sem dados.</div>'; return res;
+}
+
+/* --- tabelas com sinalizadores --- */
+function modelResumo(R, dimX, dimS, metric, colsMode){
+  const d=DIMS[dimX];
+  if(dimS){ const C=cube(R,dimX,dimS,metric); const M=cubeModel(C,{dimX,dimS,metric,mode:"grouped"},`${METRICS[metric].label} por ${lc(d.label)} e ${lc(DIMS[dimS].label)}`,filterDesc()); M.cols.forEach((c,i)=>{ if(i>0&&!c.flag) c.heat=true; }); return M; }
+  const groups=new Map(); R.forEach(r=>{const v=d.rec?d.get(r):d.get(r.a); if(!groups.has(v)) groups.set(v,[]); groups.get(v).push(r);});
+  let cols, title;
+  if(!colsMode||colsMode==="metrics"){ cols=["agregados","pessoas","criancas","idosos","cabazes","pessoas_ab","faltas","taxa","media"].map(m=>({l:METRICS[m].label,f:mFmt(m),flag:METRICS[m].flag,heat:!METRICS[m].ratio,calc:rr=>agg(rr)[m]})); title=`Indicadores por ${lc(d.label)}`; }
+  else if(colsMode==="mes"){ cols=MESES.slice(mesIni,mesFim+1).map(m=>({l:ML[m],f:"n",heat:true,calc:rr=>rr.filter(r=>r.mes===m&&(r.st==="Entregue"||r.st==="Sem saco")).length})).concat([{l:"Total",f:"n",calc:rr=>agg(rr).cabazes}]); title=`Cabazes entregues por ${lc(d.label)} e mês`; }
+  else { cols=STATUS.map(s=>({l:s,f:"n",heat:true,calc:rr=>rr.filter(r=>r.st===s).length})).concat([{l:"Taxa de comparência",f:"pct",flag:"taxa",calc:rr=>agg(rr).taxa},{l:"Total",f:"n",calc:rr=>rr.length}]); title=`Registos agregado-mês por ${lc(d.label)} e estado da entrega`; }
+  const rows=d.order.filter(v=>groups.has(v)).map(v=>[show(dimX,v)].concat(cols.map(c=>c.calc(groups.get(v)))));
+  return {title, subtitle:filterDesc(), cols:[{l:d.label,f:"s"}].concat(cols.map(c=>({l:c.l,f:c.f,flag:c.flag,heat:c.heat}))), rows, total:["Total"].concat(cols.map(c=>c.calc(R)))};
+}
+const DCOLS=[["id","Código","s"],["estado","Estado","s"],["dimensao","Dimensão","n"],["criancas_12","Crianças ≤12","n"],["idosos_65","Idosos 65+","n"],["sexo_titular","Sexo (derivado)","s"],["idade","Idade","n"],["estado_civil","Estado civil","s"],["situacao_trabalho","Situação de trabalho","s"],["justificacao","Justificação","s"],["observacao_categoria","Observação","s"]];
+function modelDetalhe(R, q, withMonths=true){
+  const S=aStats(R).filter(s=>!q||s.a.id.includes(q)), ms=MESES.slice(mesIni,mesFim+1);
+  const cols=DCOLS.map(([,l,f])=>({l,f})).concat([{l:"Cabazes",f:"n",heat:true},{l:"Faltas",f:"n",flag:"faltas"},{l:"Sem registo",f:"n"},{l:"Taxa de comparência",f:"pct",flag:"taxa"}]).concat(withMonths?ms.map(m=>({l:ML[m],f:"status"})):[]);
+  const rows=S.map(s=>DCOLS.map(([c])=>s.a[c]??null).concat([s.cab,s.fal,s.sr,s.taxa]).concat(withMonths?ms.map(m=>s.st[m]||null):[]));
+  return {title:"Detalhe por agregado com sinalizadores", subtitle:filterDesc()+(q?` · pesquisa: ${q}`:""), cols, rows, total:null};
+}
+function sortModel(M, idx, dir){ if(idx==null) return; M.rows.sort((p,q)=>{const a=p[idx],b=q[idx]; if(idx===0&&M.total) return 0; return (a==null?1:b==null?-1:a<b?-1:a>b?1:0)*dir;}); M.sortIdx=idx; M.sortDir=dir; }
+function rTable(p, R, W, kind){
+  const M = kind==="tsum" ? modelResumo(R,p.dimX,p.dimS||null,p.metric) : modelDetalhe(R,"",false);
+  M.sortable=true; sortModel(M,p.sortIdx??null,p.sortDir||-1);
+  return {title:M.title, legend:[], model:M, table:true, flegend:true};
+}
+
+/* ================= biblioteca de tipos ================= */
+const TYPES = [
+  ["Colunas",[["col","Colunas simples"],["col_stack","Colunas empilhadas"],["col_group","Colunas agrupadas"],["col_pct","Colunas 100%"]]],
+  ["Barras",[["bar","Barras simples"],["bar_stack","Barras empilhadas"],["bar_group","Barras agrupadas"],["bar_pct","Barras 100%"]]],
+  ["Linhas",[["line","Linha simples"],["line_multi","Linhas múltiplas"]]],
+  ["Áreas",[["area","Área simples"],["area_stack","Áreas empilhadas"]]],
+  ["Combinados",[["combo1","Colunas + linha, 1 eixo"],["combo2","Colunas + linha, 2 eixos"]]],
+  ["Pizza e rosca",[["pie","Pizza"],["donut","Rosca"],["sunburst","Rosca dupla (2 dimensões)"]]],
+  ["Matrizes",[["heatmap","Heatmap"],["treemap","Treemap"]]],
+  ["Dispersão",[["scatter","Dispersão"],["bubble","Bolhas"]]],
+  ["Distribuição e concentração",[["boxplot","Caixa de bigodes"],["pareto","Pareto"]]],
+  ["Fluxo e tendência",[["sankey","Fluxo mês a mês (Sankey)"],["smallmult","Pequenos múltiplos"]]],
+  ["Tabelas",[["tsum","Tabela resumo com sinalizadores"],["tdet","Tabela de detalhe com sinalizadores"]]],
+];
+const TYPE_LABEL={}; TYPES.forEach(([,l])=>l.forEach(([k,t])=>TYPE_LABEL[k]=t));
+const ADDITIVE = m => !METRICS[m].ratio;
+// controlos visíveis por tipo: {campo: rótulo}; s = dimS obrigatória, so = opcional
+function spec(p){
+  const t=p.type;
+  if(["col","bar","line","area"].includes(t)) return {dimX:"Eixo",metric:"Métrica"};
+  if(["col_stack","col_group","col_pct","bar_stack","bar_group","bar_pct","line_multi","area_stack"].includes(t)) return {dimX:"Eixo",dimS:"Cor",metric:"Métrica",_s:"req"};
+  if(t==="combo1"||t==="combo2") return {dimX:"Eixo",metric:"Colunas",metric2:"Linha"};
+  if(t==="pie"||t==="donut") return {dimX:"Fatias",metric:"Métrica",_add:1};
+  if(t==="sunburst") return {dimX:"Anel interior",dimS:"Anel exterior",metric:"Métrica",_s:"req",_add:1};
+  if(t==="heatmap") return {dimX:"Linhas",dimS:"Colunas",metric:"Métrica",_s:"req"};
+  if(t==="treemap") return {dimX:"Grupos",dimS:"Subgrupos",metric:"Métrica",_s:"opt",_add:1};
+  if(t==="scatter"||t==="bubble") return p.unit==="categoria" ? {unit:"Cada ponto é",dimX:"Pontos",metric:"Eixo X",metric2:"Eixo Y",...(t==="bubble"?{metric3:"Tamanho"}:{})} : {unit:"Cada ponto é",xv:"Eixo X",yv:"Eixo Y",...(t==="bubble"?{sv:"Tamanho"}:{}),dimS:"Cor",_s:"opt",_agdims:1};
+  if(t==="boxplot") return {dimX:"Grupos",numvar:"Variável",_agdimsX:1};
+  if(t==="pareto") return p.unit==="categoria" ? {unit:"Ordenar",dimX:"Categorias",metric:"Métrica",_add:1} : {unit:"Ordenar",numvar:"Variável",_addvar:1};
+  if(t==="sankey") return {mesA:"De",mesB:"Até",metric:"Medida",_flow:1};
+  if(t==="smallmult") return {dimX:"Um painel por",metric:"Métrica"};
+  if(t==="tsum") return {dimX:"Linhas",dimS:"Colunas",metric:"Métrica",_s:"opt"};
+  if(t==="tdet") return {};
+  return {};
+}
+function renderType(p,R,W){
+  const t=p.type;
+  const bars={col:{orient:"v",mode:"stacked",single:1},col_stack:{orient:"v",mode:"stacked"},col_group:{orient:"v",mode:"grouped"},col_pct:{orient:"v",mode:"pct"},
+    bar:{orient:"h",mode:"stacked",single:1},bar_stack:{orient:"h",mode:"stacked"},bar_group:{orient:"h",mode:"grouped"},bar_pct:{orient:"h",mode:"pct"},
+    line:{orient:"v",kind:"line",mode:"grouped",single:1},line_multi:{orient:"v",kind:"line",mode:"grouped"},area:{orient:"v",kind:"area",mode:"overlap",single:1},area_stack:{orient:"v",kind:"area",mode:"stacked"}};
+  if(bars[t]) return rBars(p,R,W,bars[t]);
+  if(t==="combo1"||t==="combo2") return rCombo(p,R,W,t==="combo2");
+  if(t==="pie") return rPie(p,R,W,false);
+  if(t==="donut") return rPie(p,R,W,true);
+  if(t==="sunburst") return rSunburst(p,R,W);
+  if(t==="heatmap") return rHeat(p,R,W);
+  if(t==="treemap") return rTree(p,R,W);
+  if(t==="scatter"||t==="bubble") return rScatter(p,R,W,t==="bubble");
+  if(t==="boxplot") return rBox(p,R,W);
+  if(t==="pareto") return rPareto(p,R,W);
+  if(t==="sankey") return rSankey(p,R,W);
+  if(t==="smallmult") return rSmall(p,R,W);
+  if(t==="tsum"||t==="tdet") return rTable(p,R,W,t);
+}
+
+/* ================= painéis ================= */
+const BASE={dimX:"situacao_trabalho",dimS:"",metric:"cabazes",metric2:"taxa",metric3:"agregados",unit:"agregado",xv:"idade",yv:"cabazes",sv:"dimensao",numvar:"idade",mesA:"2026-03",mesB:"2026-09",labels:false,wide:false};
+const DEFAULTS=[
+  {name:"Evolução mensal", type:"col_stack", dimX:"mes", dimS:"st", metric:"registos", labels:true, wide:true},
+  {name:"Painel A · perfil", type:"bar_stack", dimX:"situacao_trabalho", dimS:"sexo_titular", metric:"cabazes"},
+  {name:"Painel B · comparência por idade", type:"col_pct", dimX:"faixa_etaria", dimS:"st", metric:"registos", labels:true},
+  {name:"Painel C · volume e comparência", type:"combo2", dimX:"mes", metric:"cabazes", metric2:"taxa", labels:true, wide:true},
+  {name:"Painel D · composição", type:"sunburst", dimX:"dimgrp", dimS:"criancas", metric:"agregados"},
+  {name:"Painel E · quem recebe mais", type:"bubble", unit:"agregado", xv:"idade", yv:"cabazes", sv:"dimensao", dimS:"sexo_titular"},
+  {name:"Painel F · percurso dos agregados", type:"sankey", mesA:"2026-03", mesB:"2026-09", metric:"agregados", wide:true},
+  {name:"Painel G · comparência por idade e mês", type:"heatmap", dimX:"faixa_etaria", dimS:"mes", metric:"taxa", labels:true, wide:true},
+  {name:"Painel H · tendência por situação", type:"smallmult", dimX:"situacao_trabalho", metric:"cabazes", wide:true},
+  {name:"Painel I · concentração das faltas", type:"pareto", unit:"agregado", numvar:"faltas"},
+  {name:"Painel J · idade e assiduidade", type:"boxplot", dimX:"assiduidade", numvar:"idade", labels:true},
+  {name:"Painel K · peso de cada grupo", type:"treemap", dimX:"situacao_trabalho", dimS:"dimgrp", metric:"cabazes", wide:true},
+];
+let PANELS=[]; let panelSeq=0;
+function mkPanel(def){ const d={...BASE,...def}; return {...d, def:{...d}, id:++panelSeq}; }
+function setupPanels(){ PANELS=DEFAULTS.map(mkPanel); document.getElementById("panels").innerHTML=""; PANELS.forEach(buildPanel); }
+function buildPanel(p){
+  const host=document.getElementById("panels"), c=document.createElement("div"); c.className="card"+(p.wide?" wide":""); p.el=c;
+  const typeOpts=TYPES.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join("")}</optgroup>`).join("");
+  const sel=(f,label)=>`<label data-c="${f}"><span>${label}</span><select data-f="${f}"></select></label>`;
+  c.innerHTML=`<div class="chead"><div><div class="eyebrow" data-name></div><h2 class="ctitle" data-title></h2><div class="csub" data-sub></div></div>
+    <div class="tools"><button class="tbtn" data-act="labels" title="Mostrar valores onde cabem sem sobreposição">Valores</button><button class="tbtn" data-act="png">PNG</button><button class="tbtn" data-act="xlsx">Excel</button><button class="tbtn" data-act="wide" title="Largura total ou meia largura">⇔</button><button class="tbtn" data-act="reset" title="Repor a vista por defeito deste painel">Repor</button><button class="tbtn" data-act="del" title="Remover painel">×</button></div></div>
+    <div class="ctrl"><label><span>Tipo</span><select class="type" data-f="type">${typeOpts}</select></label>
+      ${sel("unit","Cada ponto é")}${sel("dimX","Eixo")}${sel("dimS","Cor")}${sel("metric","Métrica")}${sel("metric2","Linha")}${sel("metric3","Tamanho")}${sel("xv","Eixo X")}${sel("yv","Eixo Y")}${sel("sv","Tamanho")}${sel("numvar","Variável")}${sel("mesA","De")}${sel("mesB","Até")}</div>
+    <div class="warnnote" hidden></div><div class="legend"></div><div class="chart"></div>
+    <button class="tablink">Ver tabela</button><div class="subtbl" hidden><div class="scroll tbl"></div></div>`;
+  host.appendChild(c);
+  c.querySelectorAll("select[data-f]").forEach(s=>s.onchange=()=>{ const f=s.dataset.f; p[f]=s.value; p.sortIdx=null; if(f==="dimX"&&p.dimS===p.dimX) p.dimS=""; renderPanel(p, recs()); });
+  const lb=c.querySelector("[data-act=labels]"); lb.onclick=()=>{ p.labels=!p.labels; renderPanel(p,recs()); };
+  c.querySelector("[data-act=png]").onclick=()=>exportPNG(c.querySelector(".chart"), p._title, p._sub, p._legend||[]);
+  c.querySelector("[data-act=xlsx]").onclick=()=>exportXLSX(p._model);
+  c.querySelector("[data-act=wide]").onclick=()=>{ p.wide=!p.wide; c.classList.toggle("wide",p.wide); renderPanel(p,recs()); };
+  c.querySelector("[data-act=reset]").onclick=()=>{ Object.assign(p,{...p.def}); p.sortIdx=null; c.classList.toggle("wide",p.wide); renderPanel(p,recs()); };
+  c.querySelector("[data-act=del]").onclick=()=>{ PANELS=PANELS.filter(x=>x!==p); c.remove(); };
+  const tl=c.querySelector(".tablink"), sub=c.querySelector(".subtbl");
+  tl.onclick=()=>{ sub.hidden=!sub.hidden; tl.textContent=sub.hidden?"Ver tabela":"Esconder tabela"; };
+  wireInteractions(c.querySelector(".chart"));
+}
+function fillSelect(s, opts, val){ const key=opts.map(o=>o[0]+"|"+(o[2]?1:0)).join(","); if(s._key!==key){ s.innerHTML=opts.map(([v,l,dis])=>`<option value="${esc(v)}"${dis?" disabled":""}>${esc(l)}</option>`).join(""); s._key=key; } s.value=val; }
+function syncControls(p){
+  const c=p.el, sp=spec(p);
+  // garantir valores válidos
+  const add=sp._add||false;
+  if(add && METRICS[p.metric].ratio) p.metric="cabazes";
+  if(sp._flow && !["agregados","pessoas"].includes(p.metric)) p.metric="agregados";
+  if(sp._s==="req" && !p.dimS) p.dimS = p.dimX==="st"?"sexo_titular":(p.type==="heatmap"?"mes":"st");
+  if(sp._agdims && p.dimS && DIMS[p.dimS].rec) p.dimS="";
+  if(sp._agdimsX && DIMS[p.dimX].rec) p.dimX="situacao_trabalho";
+  if(sp._addvar && !AVARS[p.numvar].add) p.numvar="faltas";
+  if(p.dimS===p.dimX) p.dimS = sp._s==="req" ? (p.dimX==="st"?"mes":"st") : "";
+  c.querySelector("[data-name]").textContent=p.name;
+  c.querySelector("[data-f=type]").value=p.type;
+  const dimOpts=(onlyAg)=>Object.entries(DIMS).map(([k,d])=>[k,d.label,onlyAg&&d.rec]);
+  for(const lab of c.querySelectorAll("label[data-c]")){ const f=lab.dataset.c; lab.hidden=!(f in sp); if(!(f in sp)) continue; lab.querySelector("span").textContent=sp[f]; const s=lab.querySelector("select");
+    if(f==="dimX") fillSelect(s, dimOpts(sp._agdimsX), p.dimX);
+    else if(f==="dimS") fillSelect(s, (sp._s==="req"?[]:[["","(nenhuma)"]]).concat(dimOpts(sp._agdims).map(o=>[o[0],o[1],o[2]||o[0]===p.dimX])), p.dimS);
+    else if(f==="metric"||f==="metric2"||f==="metric3") fillSelect(s, Object.entries(METRICS).map(([k,m])=>[k,m.label,(f==="metric"&&add&&m.ratio)||(f==="metric3"&&m.ratio)||(sp._flow&&!["agregados","pessoas"].includes(k))]), p[f]);
+    else if(f==="unit") fillSelect(s, p.type==="pareto"?[["agregado","Agregados"],["categoria","Categorias de uma dimensão"]]:[["agregado","Um agregado"],["categoria","Uma categoria de uma dimensão"]], p.unit);
+    else if(["xv","yv","sv","numvar"].includes(f)) fillSelect(s, Object.entries(AVARS).map(([k,v])=>[k,v.label,(f==="sv"&&!v.add)||(f==="numvar"&&sp._addvar&&!v.add)]), p[f]);
+    else if(f==="mesA"||f==="mesB") fillSelect(s, MESES.map(m=>[m,ML[m]]), p[f]);
+  }
+  c.querySelector("[data-act=labels]").classList.toggle("on",!!p.labels);
+  c.querySelector("[data-act=wide]").classList.toggle("on",!!p.wide);
+}
+function renderPanel(p,R){
+  syncControls(p);
+  const c=p.el, chart=c.querySelector(".chart"), W=Math.max(320, chart.clientWidth||600);
+  let res;
+  try{ res=renderType(p,R,W); }catch(e){ console.error(e); res={title:TYPE_LABEL[p.type],html:`<div class="note">Não foi possível desenhar este gráfico com estas escolhas (${esc(e.message)}).</div>`,legend:[],model:null}; }
+  const sub=filterDesc()+(res.extra?" · "+res.extra:"");
+  p._title=res.title; p._sub=sub; p._legend=res.legend||[]; p._model=res.model;
+  if(p._model) p._model.subtitle = (p.type==="sankey"? p._model.subtitle : filterDesc())+(res.extra?" · "+res.extra:"");
+  c.querySelector("[data-title]").textContent=res.title;
+  c.querySelector("[data-sub]").textContent=sub;
+  const wn=c.querySelector(".warnnote"); wn.hidden=!res.warn; wn.textContent=res.warn||"";
+  const lg=c.querySelector(".legend");
+  lg.innerHTML = res.flegend ? flagLegend() : (res.legend||[]).map(i=> i.head?`<b>${esc(i.t)}</b>` : i.grad?`<span>${esc(i.lo)}<span class="grad"></span>${esc(i.hi)}</span>` : `<span><i style="background:${i.c}"></i>${esc(i.t)}</span>`).join("");
+  const isTable=!!res.table;
+  c.querySelector("[data-act=png]").disabled=isTable;
+  c.querySelector("[data-act=labels]").disabled=isTable;
+  c.querySelector(".tablink").hidden=isTable; if(isTable) c.querySelector(".subtbl").hidden=true;
+  if(isTable){ chart.innerHTML=`<div class="scroll"></div>`; renderTable(chart.firstChild, res.model, i=>{ p.sortDir = p.sortIdx===i? -(p.sortDir||-1) : (res.model.cols[i].f==="s"?1:-1); p.sortIdx=i; renderPanel(p,recs()); }); }
+  else { chart.innerHTML=res.html; if(res.model) renderTable(c.querySelector(".tbl"), res.model); }
+}
+document.getElementById("addPanel").onclick=()=>{ const p=mkPanel({name:"Novo painel "+(PANELS.length+1), type:"col", dimX:"faixa_etaria", metric:"cabazes"}); PANELS.push(p); buildPanel(p); renderPanel(p,recs()); p.el.scrollIntoView({behavior:"smooth",block:"center"}); };
+document.getElementById("resetPanels").onclick=()=>{ setupPanels(); render(); };
+
+/* ================= tabela resumo e detalhe (cartões fixos) ================= */
+const sumSt={sortIdx:null,sortDir:-1};
+function setupSummary(){
+  const s=document.getElementById("sumDim"), sc=document.getElementById("sumCol");
+  Object.entries(DIMS).forEach(([k,d])=>s.add(new Option(d.label,k)));
+  s.value="dimensao"; s.onchange=()=>{sumSt.sortIdx=null;renderSummary(recs());};
+  [["metrics","Todos os indicadores"],["mes","Cabazes entregues por mês"],["st","Registos por estado da entrega"]].forEach(([v,l])=>sc.add(new Option(l,v)));
+  sc.onchange=()=>{sumSt.sortIdx=null;renderSummary(recs());};
+  document.querySelector("#sumCard [data-act=xlsx]").onclick=()=>exportXLSX(sumSt.model);
+  document.querySelector("#sumCard .flegend").innerHTML=flagLegend();
+  document.querySelector("#detCard .flegend").innerHTML=flagLegend()+`<span><i style="background:var(--st-entregue)"></i>Entregue</span><span><i style="background:var(--st-semsaco)"></i>Sem saco</span><span><i style="background:var(--st-faltou)"></i>Faltou</span><span><i style="background:var(--st-semreg)"></i>Sem registo</span>`;
+}
+function renderSummary(R){
+  const M=modelResumo(R, document.getElementById("sumDim").value, null, "cabazes", document.getElementById("sumCol").value);
+  M.sortable=true; if(sumSt.sortIdx) sortModel(M,sumSt.sortIdx,sumSt.sortDir); else { M.sortIdx=null; }
+  sumSt.model=M;
+  const card=document.getElementById("sumCard");
+  card.querySelector("[data-title]").textContent=M.title; card.querySelector("[data-sub]").textContent=M.subtitle;
+  renderTable(card.querySelector(".tbl"), M, i=>{ if(i===0) return; sumSt.sortDir = sumSt.sortIdx===i? -sumSt.sortDir : -1; sumSt.sortIdx=i; renderSummary(recs()); });
+}
+const detSt={sortIdx:0,sortDir:1};
+function renderDetail(R){
+  const q=document.getElementById("detSearch").value.trim().toUpperCase();
+  const M=modelDetalhe(R,q,true); M.title="Estado das entregas por agregado e mês, com sinalizadores"; M.sortable=true; sortModel(M,detSt.sortIdx,detSt.sortDir);
+  detSt.model=M;
+  const card=document.getElementById("detCard");
+  card.querySelector("[data-title]").textContent=M.title; card.querySelector("[data-sub]").textContent=M.subtitle;
+  document.getElementById("detN").textContent=M.rows.length+" agregados";
+  renderTable(card.querySelector(".tbl"), M, k=>{ detSt.sortDir = detSt.sortIdx===k? -detSt.sortDir : (M.cols[k].f==="s"||M.cols[k].f==="status"?1:-1); detSt.sortIdx=k; renderDetail(recs()); });
+}
+document.getElementById("detSearch").oninput=()=>renderDetail(recs());
+document.querySelector("#detCard [data-act=xlsx]").onclick=()=>exportXLSX(detSt.model);
+
+/* ================= KPIs ================= */
+function renderKPIs(R){
+  const t=agg(R), ativos=new Set(R.filter(r=>r.a.estado==="Ativo").map(r=>r.a.id)).size;
+  const meses=new Set(R.filter(r=>r.st==="Entregue"||r.st==="Sem saco").map(r=>r.mes)).size;
+  const lv=flagLevel("taxa",t.taxa);
+  const K=[
+    ["Agregados", fmt(t.agregados), `${ativos} ativos`],
+    ["Pessoas nos agregados", fmt(t.pessoas), `média ${fmt(t.agregados?t.pessoas/t.agregados:null)} por agregado`],
+    ["Crianças ≤12 · idosos 65+", `${fmt(t.criancas)} · ${fmt(t.idosos)}`, `${fmt(t.menores)} menores ≤18`],
+    ["Cabazes entregues", fmt(t.cabazes), `${meses} meses com entregas`],
+    ["Pessoas abrangidas", fmt(t.pessoas_ab), "pessoas-mês servidas"],
+    ["Faltas", fmt(t.faltas), `${fmt(R.filter(r=>r.st==="Sem registo").length)} registos em branco`],
+    ["Taxa de comparência", (lv?`<span class="flag f-${lv}" style="font-size:14px">${FLAGICON[lv]}</span>`:"")+pct(t.taxa), "cabazes ÷ (cabazes + faltas)"],
+  ];
+  document.getElementById("kpis").innerHTML=K.map(k=>`<div class="kpi"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join("");
+}
+
+/* ================= render ================= */
+function render(){
+  updateFilterLabels();
+  const R=recs();
+  renderKPIs(R); PANELS.forEach(p=>renderPanel(p,R)); renderSummary(R); renderDetail(R);
+}
+document.getElementById("meta").textContent=`Fonte: ${DATA.fonte} · gerado a ${DATA.gerado} · ${AG.length} agregados, identificados só por código. Clica numa barra, fatia ou etiqueta para filtrar por essa categoria. Em cada painel, o seletor Tipo muda o gráfico e Repor volta à vista por defeito.`;
+document.getElementById("defs").innerHTML=`<b>Definições.</b> Cabaz entregue = "Entregue" + "Sem saco" (a regra das fórmulas da folha). Pessoas abrangidas = soma da dimensão do agregado em cada cabaz entregue. Taxa de comparência = cabazes ÷ (cabazes + faltas); células em branco ("Sem registo") ficam fora da taxa. Sinalizadores: taxa ≥ ${FLAG_TAXA.good*100}% bom (●), ${FLAG_TAXA.warn*100}-${FLAG_TAXA.good*100}% atenção (▲), abaixo de ${FLAG_TAXA.warn*100}% crítico (◆); faltas por agregado 0 bom, 1-2 atenção, 3+ crítico. Estes limiares são uma proposta e mudam-se no início do código. Inativo = linha oculta na folha. Dimensão = coluna K quando preenchida, senão o bloco da folha. Sexo do titular é deduzido do género gramatical do estado civil ou da situação de trabalho e não é um dado recolhido. A folha não tem campo de escolaridade. A coluna "menores até 18" é preenchida de forma inconsistente (em 9 registos é inferior a "crianças até 12"). Idade calculada a 03/12/2026. Gráficos com 2 eixos usam escalas diferentes a partir de zero: servem para comparar a forma das séries, não as alturas. Na dispersão por agregado, valores inteiros recebem um pequeno desvio para não se esconderem uns atrás dos outros; a tabela mostra os valores exatos.`;
+buildFilters(); setupPanels(); setupSummary(); render();
+let rt, lastW=innerWidth; addEventListener("resize",()=>{ if(innerWidth===lastW) return; lastW=innerWidth; clearTimeout(rt); rt=setTimeout(render,150);});
+</script>
+</body>
+</html>

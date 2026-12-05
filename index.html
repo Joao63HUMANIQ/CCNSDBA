@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banco Alimentar / Mercearia Social · Análise 2026 · CCPNSD Caxias</title>
+<meta name="description" content="Análise dos dados dos agregados apoiados pelo Banco Alimentar / Mercearia Social do Centro Comunitário Paroquial de Nossa Senhora das Dores, Caxias.">
+<link rel="icon" href="site/img/favicon-ccp-caxias.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/css/style.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="Início"><img src="site/img/logo-ccp-caxias-cor.png" alt="Centro Comunitário Paroquial Nossa Senhora das Dores, Caxias"></a>
+    <button class="menu-btn" aria-label="Abrir menu" aria-expanded="false">☰ Menu</button>
+    <ul class="menu">
+      <li><a href="#contexto">Contexto</a></li>
+      <li><a href="#factos">Factos</a></li>
+      <li><a href="#analise">Análise</a></li>
+      <li><a href="#conclusoes">Conclusões</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#metodologia">Metodologia</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="inicio">
+<div class="hero">
+  <div class="wrap">
+    <div class="petalas" aria-hidden="true">
+      <i style="background:var(--verde)"></i><i style="background:var(--azul-claro)"></i><i style="background:#fff"></i><i style="background:var(--vermelho)"></i><i style="background:var(--laranja)"></i>
+    </div>
+    <p class="sobre">Intervenção Comunitária · Banco Alimentar / Mercearia Social</p>
+    <h1>Quem apoiamos, com que regularidade e o que os dados nos dizem</h1>
+    <p class="lead">Análise da folha de registo de agregados e entregas de cabazes entre dezembro de 2025 e dezembro de 2026, com as conclusões, os comentários da equipa e o dashboard interativo para explorar os dados.</p>
+    <div class="meta">
+      <span>Dados a 03/12/2026</span><span>151 agregados registados</span><span>13 meses de registo</span><span>Dados pseudonimizados</span>
+    </div>
+  </div>
+</div>
+
+<!-- 1. CONTEXTO -->
+<section id="contexto">
+  <div class="wrap">
+    <div class="sec-cab"><span class="num">1 · Contexto</span>
+      <h2>Um serviço de primeira linha para famílias da freguesia</h2>
+      <p>O Banco Alimentar / Mercearia Social é uma das respostas de Intervenção Comunitária do Centro Comunitário Paroquial de Nossa Senhora das Dores (CCPNSD), IPSS que atua na freguesia de Caxias.</p>
+    </div>
+    <div class="contexto">
+      <div>
+        <div class="citacao">
+          Depois de uma avaliação inicial, os agregados elegíveis recebem um cabaz alimentar e passam a ser acompanhados todos os meses, numa lógica de prevenção e reparação da exclusão social. O projeto conta com o apoio do Banco Alimentar Contra a Fome e com uma equipa de voluntários.
+          <small>Resumo da descrição do serviço em ccp-caxias.pt/intervencao-comunitaria</small>
+        </div>
+        <p style="margin-top:22px">Até agora, o acompanhamento era feito numa folha de cálculo partilhada pela equipa: uma linha por agregado, uma coluna por mês e linhas ocultas para os agregados que deixaram de ser apoiados. Esta análise organiza essa folha numa base de dados estruturada, mede a atividade do serviço e assinala onde o registo pode melhorar.</p>
+      </div>
+      <ul class="lista-limpa">
+        <li><b>Fonte</b><span>Folha de trabalho do Banco Alimentar, atualizada a 03/12/2026</span></li>
+        <li><b>Período</b><span>dez 2025 a dez 2026 (13 colunas mensais)</span></li>
+        <li><b>Unidade</b><span>Agregado familiar, identificado por um código (AG-001 a AG-151)</span></li>
+        <li><b>Estados da entrega</b><span>Entregue · Sem saco · Faltou · célula em branco (sem registo)</span></li>
+        <li><b>Privacidade</b><span>Sem nomes, NISS, cartão de cidadão, telemóvel nem morada</span></li>
+        <li><b>Contacto do serviço</b><span><a href="mailto:apoio.familias@ccp-caxias.pt">apoio.familias@ccp-caxias.pt</a> · atendimento por marcação</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2. FACTOS -->
+<section id="factos" class="alt">
+  <div class="wrap">
+    <div class="sec-cab"><span class="num">2 · Factos principais</span>
+      <h2>O ano em números</h2>
+      <p>Contagens tiradas diretamente dos dados. "Cabaz entregue" junta os registos <em>Entregue</em> e <em>Sem saco</em>, como fazem as fórmulas da folha.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">93</div><div class="k">agregados ativos</div><div class="d">de 151 registados; 58 estão inativos (linhas ocultas)</div></div>
+      <div class="kpi" style="--c:var(--azul-claro)"><div class="v">190</div><div class="k">pessoas nos agregados ativos</div><div class="d">2,0 pessoas por agregado em média; 320 contando também os inativos</div></div>
+      <div class="kpi" style="--c:var(--verde)"><div class="v">647</div><div class="k">cabazes entregues</div><div class="d">entre março e novembro de 2026; 82 a 88 por mês entre maio e setembro</div></div>
+      <div class="kpi" style="--c:var(--laranja)"><div class="v">1 318</div><div class="k">pessoas-mês servidas</div><div class="d">soma das pessoas do agregado em cada cabaz; cerca de 175 por mês</div></div>
+      <div class="kpi" style="--c:var(--rosa)"><div class="v">95,4%</div><div class="k">comparência dos ativos</div><div class="d">640 cabazes para 31 faltas. A taxa global (66,4%) mistura os inativos</div></div>
+      <div class="kpi" style="--c:var(--vermelho)"><div class="v">91%</div><div class="k">das faltas são de inativos</div><div class="d">297 das 328 faltas pertencem a agregados que já não estão ativos</div></div>
+      <div class="kpi" style="--c:var(--azul)"><div class="v">45%</div><div class="k">dos ativos vivem sós</div><div class="d">42 agregados unipessoais; em 19 o titular tem 65 anos ou mais</div></div>
+      <div class="kpi" style="--c:var(--verde)"><div class="v">11</div><div class="k">agregados com crianças ≤12</div><div class="d">17 crianças até aos 12 anos e 18 idosos com 65+ nos agregados ativos</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. ANÁLISE -->
+<section id="analise">
+  <div class="wrap">
+    <div class="sec-cab"><span class="num">3 · Análise e comentários</span>
+      <h2>O que os dados mostram</h2>
+      <p>Cada bloco junta um gráfico de resumo, os factos que o sustentam e um comentário de interpretação. Para cruzar outras variáveis use o <a href="#dashboard">dashboard</a>.</p>
+    </div>
+
+    <div class="analise larga">
+      <article class="cartao">
+        <h3><span class="tag">3.1</span>Atividade mensal: um serviço estável desde março</h3>
+        <div class="grafico" id="g-mensal"></div>
+        <div class="legenda" id="l-mensal"></div>
+        <ul class="factos" style="margin-top:14px">
+          <li>Os primeiros cabazes registados são de <b>março de 2026</b>. De dezembro a fevereiro só há faltas, todas de agregados hoje inativos.</li>
+          <li>Entre maio e setembro o serviço entregou <b>82 a 88 cabazes por mês</b>, chegando a 170-179 pessoas por mês.</li>
+          <li><b>Outubro de 2026 não tem nenhum registo</b>; em novembro há 56 entregas e nenhuma falta, e 37 agregados ativos ficaram em branco.</li>
+        </ul>
+        <div class="comentario alerta"><b>Comentário.</b> A quebra em outubro e novembro é quase certamente um atraso no registo e não uma quebra de serviço: nenhum agregado ativo passou a faltar e o perfil de quem recebeu é igual ao dos meses anteriores. Antes de usar estes dois meses em relatórios, convém completar a folha.</div>
+      </article>
+    </div>
+
+    <div class="analise">
+      <article class="cartao">
+        <h3><span class="tag">3.2</span>As faltas estão nos inativos, não nos ativos</h3>
+        <div class="grafico" id="g-faltas"></div>
+        <ul class="factos" style="margin-top:12px">
+          <li>Taxa de comparência global: <b>66,4%</b> (647 cabazes ÷ 975 registos com estado).</li>
+          <li>Só nos agregados ativos: <b>95,4%</b>. 67 dos 93 nunca faltaram; nenhum tem 3 ou mais faltas.</li>
+          <li>47 dos 58 inativos só têm faltas e nunca levantaram um cabaz no período; 26 acumulam 7 faltas cada, registadas mês após mês depois de deixarem de aparecer.</li>
+        </ul>
+        <div class="comentario"><b>Comentário.</b> A falta está a ser usada como registo de saída: o agregado deixa de aparecer, a equipa vai marcando "Faltou" e, mais tarde, a linha é ocultada. Isto penaliza a taxa global sem dizer nada sobre a assiduidade de quem está a ser apoiado. Vale a pena separar os dois indicadores.</div>
+      </article>
+
+      <article class="cartao">
+        <h3><span class="tag">3.3</span>Assiduidade dos 93 agregados ativos</h3>
+        <div class="grafico" id="g-assid"></div>
+        <ul class="factos" style="margin-top:12px">
+          <li><b>85</b> agregados com taxa ≥ 80%, <b>5</b> entre 60% e 80%, <b>3</b> abaixo de 60%.</li>
+          <li>As 31 faltas dos ativos concentram-se em <b>março e abril</b> (30 faltas); de maio em diante há uma única falta.</li>
+          <li>5 agregados ativos têm duas faltas seguidas; 1 agregado ativo ainda não recebeu nenhum cabaz.</li>
+        </ul>
+        <div class="comentario"><b>Comentário.</b> As faltas de março e abril parecem um período de arranque: entradas novas e ajuste de datas de levantamento. Os 8 agregados com taxa abaixo de 80% (▲ e ◆ na tabela de sinalizadores do dashboard) são uma lista curta e concreta para um contacto de acompanhamento.</div>
+      </article>
+    </div>
+
+    <div class="analise">
+      <article class="cartao">
+        <h3><span class="tag">3.4</span>Agregados pequenos e envelhecidos</h3>
+        <div class="grafico" id="g-dimensao"></div>
+        <div class="grafico" id="g-idade"></div>
+        <ul class="factos" style="margin-top:12px">
+          <li>72 dos 93 agregados ativos (77%) têm 1 ou 2 pessoas; só 9 têm 5 ou mais.</li>
+          <li>Idade mediana do titular: <b>63 anos</b> (30 a 90 anos). 33 dos 72 titulares com idade conhecida têm 65 ou mais.</li>
+          <li>Nos titulares com sexo dedutível, 56 são mulheres e 12 homens.</li>
+        </ul>
+        <div class="comentario"><b>Comentário.</b> O retrato dominante é o de mulheres de 55 a 75 anos, muitas a viver sós. Para este grupo o cabaz pesa menos do que o isolamento e a mobilidade: há espaço para articular com a Cantina Social e as respostas sénior do Centro, e para pensar cabazes ajustados a uma ou duas pessoas.</div>
+      </article>
+
+      <article class="cartao">
+        <h3><span class="tag">3.5</span>Situação de trabalho: pobreza também entre quem trabalha</h3>
+        <div class="grafico" id="g-trabalho"></div>
+        <ul class="factos" style="margin-top:12px">
+          <li>Nos 52 agregados ativos com esta informação: 23 reformados ou pensionistas, <b>16 empregados</b>, 9 desempregados e 4 desempregados e reformados.</li>
+          <li>Em 41 agregados ativos (44%) a situação de trabalho não está registada.</li>
+          <li>A comparência é alta em todos os grupos (94% a 99%): a situação de trabalho não explica as faltas.</li>
+        </ul>
+        <div class="comentario"><b>Comentário.</b> Quase um terço dos titulares com informação está empregado: o rendimento do trabalho não chega. Pode valer a pena rever o horário de levantamento para quem trabalha, que hoje funciona por marcação.</div>
+      </article>
+    </div>
+
+    <div class="analise">
+      <article class="cartao">
+        <h3><span class="tag">3.6</span>Qualidade do registo: o que falta saber</h3>
+        <div class="grafico" id="g-qualidade"></div>
+        <ul class="factos" style="margin-top:12px">
+          <li>A <b>justificação do apoio</b> só está preenchida em 10 dos 93 agregados ativos.</li>
+          <li>O <b>sexo do titular</b> não é recolhido: foi deduzido do género das palavras (ex.: "viúva", "reformado").</li>
+          <li>A coluna "menores até 18" é inconsistente: em 9 registos é inferior a "crianças até 12".</li>
+          <li>8 agregados ativos estão marcados a amarelo ("não está na plataforma") e 3 a rosa ("na plataforma, não na lista").</li>
+        </ul>
+        <div class="comentario alerta"><b>Comentário.</b> Sem a justificação, a localidade e a situação de trabalho preenchidas, não é possível mostrar a quem financia o serviço porque cada família é apoiada. São campos simples de completar na próxima atualização de processo.</div>
+      </article>
+
+      <article class="cartao">
+        <h3><span class="tag">3.7</span>Saídas: porque deixam de ser apoiados</h3>
+        <div class="grafico" id="g-saidas"></div>
+        <ul class="factos" style="margin-top:12px">
+          <li>32 dos 58 inativos (55%) <b>não têm qualquer nota</b> a explicar a saída.</li>
+          <li>Entre os motivos registados, o mais comum é a <b>falta de atualização de documentos</b> (10), seguido de transferência ou mudança de morada (7).</li>
+          <li>Quase toda a base ativa entrou em março de 2026 (81 de 93); depois disso entraram 11 agregados.</li>
+        </ul>
+        <div class="comentario"><b>Comentário.</b> Dez saídas por falta de documentos sugerem que a burocracia afasta famílias que podiam continuar elegíveis. Um contacto antes de ocultar a linha, e um motivo de saída sempre preenchido, ajudariam a perceber se a saída é uma boa notícia ou um abandono.</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 4. CONCLUSÕES -->
+<section id="conclusoes" class="alt">
+  <div class="wrap">
+    <div class="sec-cab"><span class="num">4 · Conclusões e recomendações</span>
+      <h2>O que concluímos e o que propomos</h2>
+      <p>As três primeiras são conclusões sobre o serviço; as restantes são propostas concretas para a equipa.</p>
+    </div>
+    <div class="conclusoes">
+      <div class="conc"><h3>O serviço é regular e procurado</h3><p>Cerca de 85 cabazes e 175 pessoas por mês desde maio, com uma base de 93 agregados estável e muito assídua.</p></div>
+      <div class="conc" style="--c:var(--azul-claro)"><h3>A taxa global esconde a realidade</h3><p>Os 66% de comparência resultam de faltas registadas a quem já saiu. Nos ativos a comparência é de 95%.</p></div>
+      <div class="conc" style="--c:var(--verde)"><h3>O público é sobretudo sénior e só</h3><p>Agregados de 1-2 pessoas, titulares mulheres perto dos 63 anos, muitos reformados, mas também trabalhadores pobres.</p></div>
+      <div class="conc" style="--c:var(--laranja)"><h3>Completar outubro e novembro</h3><p>Preencher os meses em falta antes de qualquer relatório, e marcar a entrega no próprio dia.</p></div>
+      <div class="conc" style="--c:var(--rosa)"><h3>Separar faltas de saídas</h3><p>Criar um estado "Saiu" (com data e motivo) em vez de acumular faltas, e calcular a comparência só sobre os ativos.</p></div>
+      <div class="conc" style="--c:var(--vermelho)"><h3>Registar o essencial</h3><p>Tornar obrigatórios a justificação, a localidade, a situação de trabalho e o sexo do titular, e rever os 8 agregados "fora da plataforma".</p></div>
+    </div>
+
+    <div class="cartao" style="margin-top:30px">
+      <h3>Plano de ação sugerido</h3>
+      <table class="tab">
+        <thead><tr><th>Ação</th><th>Porquê</th><th>Prioridade</th></tr></thead>
+        <tbody>
+          <tr><td>Completar os registos de out e nov 2026</td><td>Outubro está vazio e faltam 37 agregados em novembro</td><td><span class="pill alta">Alta</span></td></tr>
+          <tr><td>Contactar os 8 agregados com assiduidade sinalizada</td><td>Perceber se há dificuldades de deslocação, horário ou saúde</td><td><span class="pill alta">Alta</span></td></tr>
+          <tr><td>Novo estado "Saiu" com data e motivo</td><td>Evita faltas fictícias e explica as 32 saídas sem nota</td><td><span class="pill media">Média</span></td></tr>
+          <tr><td>Rever processos com documentos por atualizar</td><td>10 saídas por falta de documentos; 8 ativos fora da plataforma</td><td><span class="pill media">Média</span></td></tr>
+          <tr><td>Campos obrigatórios na ficha de entrada</td><td>Justificação em falta em 89% dos ativos</td><td><span class="pill media">Média</span></td></tr>
+          <tr><td>Articular com Cantina Social e respostas sénior</td><td>19 titulares com 65+ vivem sós</td><td><span class="pill baixa">A planear</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 5. DASHBOARD -->
+<section id="dashboard">
+  <div class="wrap">
+    <div class="sec-cab"><span class="num">5 · Dashboard</span>
+      <h2>Explorar os dados</h2>
+      <p>O dashboard de exploração tem filtros, 26 tipos de gráfico e tabela por painel e exportação para PNG e Excel. Funciona sem internet.</p>
+    </div>
+    <div class="dash-barra">
+      <span style="color:var(--texto-3);font-size:14px">Ficheiro: BA_dashboard.html</span>
+      <span style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn sec" id="btn-ecra">⤢ Ecrã inteiro</button>
+        <a class="btn" href="BA_dashboard.html" target="_blank" rel="noopener">Abrir numa nova janela ↗</a>
+      </span>
+    </div>
+    <div class="moldura" id="moldura">
+      <iframe src="BA_dashboard.html" title="Dashboard de beneficiários do Banco Alimentar Caxias" loading="lazy"></iframe>
+    </div>
+    <div class="aviso-privado"><span aria-hidden="true">🔒</span><span>Uso interno. Os dados estão pseudonimizados, mas descrevem famílias reais da freguesia: não publicar este site nem o dashboard na internet. A base <em>BA_base_dados.xlsx</em> inclui um separador com dados pessoais que não deve ser partilhado.</span></div>
+  </div>
+</section>
+
+<!-- 6. METODOLOGIA -->
+<section id="metodologia" class="alt">
+  <div class="wrap">
+    <div class="sec-cab"><span class="num">6 · Metodologia</span>
+      <h2>Como os números foram calculados</h2>
+    </div>
+    <div class="metodo">
+      <div class="cartao">
+        <h3>Definições</h3>
+        <dl>
+          <dt>Agregado ativo / inativo</dt><dd>Ativo = linha visível na folha; inativo = linha oculta.</dd>
+          <dt>Cabaz entregue</dt><dd>Registos "Entregue" e "Sem saco", a mesma regra das fórmulas da folha.</dd>
+          <dt>Pessoas-mês</dt><dd>Soma da dimensão do agregado em cada cabaz entregue.</dd>
+          <dt>Taxa de comparência</dt><dd>Cabazes ÷ (cabazes + faltas). Células em branco ficam fora da conta.</dd>
+          <dt>Sinalizadores</dt><dd>Taxa ≥ 80% bom, 60-80% atenção, &lt; 60% crítico. São uma proposta e podem ser ajustados.</dd>
+          <dt>Idade</dt><dd>Calculada a 03/12/2026 a partir da data de nascimento.</dd>
+        </dl>
+      </div>
+      <div class="cartao">
+        <h3>Processo e limitações</h3>
+        <p>Um script (<em>ba_pipeline.py</em>) lê a folha original, normaliza as categorias, atribui códigos aos agregados e gera a base de dados e o dashboard. O separador <em>Controlo</em> da base confirma, mês a mês, que os totais batem com as fórmulas da folha.</p>
+        <ul class="factos">
+          <li>Os dados de dez 2025 a fev 2026 só registam faltas: o registo de entregas começa em março.</li>
+          <li>O sexo do titular é deduzido e não recolhido; a folha não tem escolaridade.</li>
+          <li>Os números desta página referem-se aos dados de 03/12/2026. Quando o dashboard for atualizado, os textos de análise devem ser revistos.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="logo-rod"><img src="site/img/logo-ccp-caxias-cor.png" alt="CCPNSD Caxias"></div>
+    <div>
+      <b>Banco Alimentar / Mercearia Social</b><br>
+      Centro Comunitário Paroquial de Nossa Senhora das Dores · Caxias<br>
+      <a href="mailto:apoio.familias@ccp-caxias.pt">apoio.familias@ccp-caxias.pt</a> · <a href="https://ccp-caxias.pt/intervencao-comunitaria/" target="_blank" rel="noopener">ccp-caxias.pt</a>
+    </div>
+    <div style="text-align:right;font-size:13px">Análise de dados<br>dezembro de 2026</div>
+    <div class="copy">© O Centro Comunitário Paroquial de Nossa Senhora das Dores (CCPNSD) é uma Instituição Particular de Solidariedade Social que atua na Freguesia de Caxias. Com o apoio do Banco Alimentar Contra a Fome e da equipa de voluntários.</div>
+  </div>
+</footer>
+
+<button class="topo-btn" aria-label="Voltar ao topo">↑</button>
+<div class="svg-tip" id="tip"></div>
+<script src="site/js/main.js"></script>
+</body>
+</html>
